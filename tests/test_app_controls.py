@@ -111,6 +111,19 @@ def test_nucleic_acid_block_only_with_nucleic_acid():
     assert {"na_style", "na_extent", "na_backbone__mode", "dna_color", "rna_color", "check_contacts"} <= set(keys)
 
 
+def test_rna_example_and_stems_styles_render_in_app():
+    from foldmap.style import CHOICES
+
+    at = opened(DATA / "na" / "1EHZ.cif.gz")
+    assert not at.exception and not at.error and "<svg" in svg_of(at)
+    help_text = at.segmented_control(key="na_style").help
+    for style in CHOICES["na_style"]:
+        assert style in help_text
+    for style in ("bases", "beads"):
+        at.segmented_control(key="na_style").set_value(style).run()
+        assert not at.exception and not at.error and "<svg" in svg_of(at)
+
+
 def test_backbone_colour_and_hbonds_reach_the_figure():
     at = opened(DATA / "1LMB.cif")
     at.segmented_control(key="na_backbone__mode").set_value("colour").run()

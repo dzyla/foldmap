@@ -236,7 +236,7 @@ def log_mode(lim) -> None:
     app_jobs._warn_once("mode", text)
 
 
-EXAMPLES = {"1LMB": "λ repressor–DNA", "5NKT": "FimA", "8UTF": "measles F", "1UBQ": "ubiquitin"}
+EXAMPLES = {"1LMB": "λ repressor–DNA", "5NKT": "FimA", "8UTF": "measles F", "1UBQ": "ubiquitin", "1EHZ": "tRNA"}
 
 
 # ---------------------------------------------------------------------------------------------- core

@@ -207,7 +207,8 @@ def nucleic_block(st, ss: MutableMapping) -> None:
         "Stems",
         CHOICES["na_style"],
         setting(ss, "na_style"),
-        help="ladder: rails and base-pair rungs · ribbon: double helix · block: bars · letters",
+        help="ladder: rails and base-pair rungs · bases: coloured base-pair half-rungs · beads: circular nucleotide "
+        "beads · ribbon: double helix · block: bars · letters",
     )
     if ss.get("bent_duplex"):  # a duplex drawn cut where its axis turns: as pieces or one curve (plan 25, opt-in)
         segmented(
