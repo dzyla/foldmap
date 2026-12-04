@@ -388,7 +388,11 @@ def _place_letters(
                     for q in options
                 ]
                 if not any(ok):
-                    ring = [xy + r * np.array([math.cos(t), math.sin(t)]) for r in _LETTER_RINGS for t in _RING_TURNS]
+                    ring = [
+                        xy + r * np.array([math.cos(t), math.sin(t)])
+                        for r in (NT_ROW, 2 * NT_ROW, *_LETTER_RINGS)
+                        for t in _RING_TURNS
+                    ]
                     found = next(
                         (q for q in ring if room(q, index[key]) >= _LETTER_GAP and not struck(q, key) and seen(q, xy)),
                         None,
@@ -422,15 +426,9 @@ def _place_letters(
     return out
 
 
-def _letters_off_loops(layout: Layout, loops) -> set[tuple[int, int]]:
-    """In place: the base letters a protein loop (`loops`, polylines) still runs through, or nearer than the line
-    clearance, once route._off_na_text has routed such loops again where it could, placed again clear of the loops
-    (_place_letters, `only`); every other letter stays. Random-100 held-out 13FZ: B:2's and B:8's letters on loops
-    no route could take off them. Letters are placed blind to the protein loops first so that a loop routed off a
-    letter, as before, keeps that route (a letter kept off the loop from the start left the loop crossing the strand
-    it would have been routed off: one more protein-loop crossing in 1IHF, 1QBJ, 1QTQ and 1URN). Returns the
-    letters placed again."""
-    lines = [np.asarray(pts, float).reshape(-1, 2) for pts in loops if len(pts) > 1]
+def _letters_off_lines(layout: Layout, lines_in, paths: list[NAPath] | None = None) -> set[tuple[int, int]]:
+    """In place: re-place any base letter struck by a polyline in `lines_in` (protein loops or tie ticks)."""
+    lines = [np.asarray(pts, float).reshape(-1, 2) for pts in lines_in if len(pts) > 1]
     if not lines or not layout.na_letters:
         return set()
     segs = np.vstack([np.hstack([q[:-1], q[1:]]) for q in lines])
@@ -446,9 +444,22 @@ def _letters_off_loops(layout: Layout, loops) -> set[tuple[int, int]]:
         if near.any() and (clip_lengths(segs[near], [(x0, y0, x1, y1)]) > 0).any():
             hit.add((s, i))
     if hit:
-        again = _place_letters(layout, layout.na_paths, [q.tolist() for q in lines], only=hit)
+        again = _place_letters(
+            layout, layout.na_paths if paths is None else paths, [q.tolist() for q in lines], only=hit
+        )
         layout.na_letters.update({k: again[k] for k in sorted(hit)})
     return hit
+
+
+def _letters_off_loops(layout: Layout, loops) -> set[tuple[int, int]]:
+    """In place: the base letters a protein loop (`loops`, polylines) still runs through, or nearer than the line
+    clearance, once route._off_na_text has routed such loops again where it could, placed again clear of the loops
+    (_place_letters, `only`); every other letter stays. Random-100 held-out 13FZ: B:2's and B:8's letters on loops
+    no route could take off them. Letters are placed blind to the protein loops first so that a loop routed off a
+    letter, as before, keeps that route (a letter kept off the loop from the start left the loop crossing the strand
+    it would have been routed off: one more protein-loop crossing in 1IHF, 1QBJ, 1QTQ and 1URN). Returns the
+    letters placed again."""
+    return _letters_off_lines(layout, loops)
 
 
 _GAP_ALONG = tuple(0.5 + s * k / 20 for k in range(9) for s in ((1,) if k == 0 else (-1, 1)))  # middle out

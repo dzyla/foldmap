@@ -1741,10 +1741,15 @@ def _push_apart(
                 # an item of several protomers with no copy (`shared`: a dimer's sheet, 1SLV) yields to an orbit, the
                 # whole way: moving the orbit moves its copies too, each against its own neighbours, and they part
                 q, sign = lone[0], (-1 if lone[0] == i else 1)
-                if px < py:
+                way = sign * ((1 if dy > 0 else -1) if dy != 0 else 1)
+                can_y = limits is None or (
+                    (xy[group[q], 1] + way * (py + _SEP_PUSH) >= limits[0][group[q]]).all()
+                    and (xy[group[q], 1] + way * (py + _SEP_PUSH) <= limits[1][group[q]]).all()
+                )
+                if px < py or not can_y:
                     xy[group[q], 0] += sign * ((1 if dx > 0 else -1) if dx != 0 else 1) * (px + _SEP_PUSH)
                 else:
-                    xy[group[q], 1] += sign * ((1 if dy > 0 else -1) if dy != 0 else 1) * (py + _SEP_PUSH)
+                    xy[group[q], 1] += way * (py + _SEP_PUSH)
                 continue
             if limits is not None and px >= py:  # parted up or down within the bounds, else sideways
                 s = (1 if dy > 0 else -1) if dy != 0 else 1
@@ -2086,6 +2091,18 @@ def _pair_grad(grad, i, j, d, gx, gy) -> None:
     grad[:, 1] += np.bincount(i, fy, n) - np.bincount(j, fy, n)
 
 
+_DENSE_PREP: ContextVar[tuple | None] = ContextVar("foldmap_dense_prep", default=None)
+
+
+def _dense_prep(want, W):
+    """Precomputed masks, contact indices and zeroed scratch buffers for _energy_dense (bit-identical to dense sums)."""
+    n = len(W)
+    upper = np.triu(np.ones((n, n), bool), 1)
+    wx, wy = np.ascontiguousarray(want[..., 0]), np.ascontiguousarray(want[..., 1])
+    ci, cj = np.nonzero(upper & (W > 0))
+    return want, W, upper, wx, wy, ci, cj, W[ci, cj], np.zeros((n, n)), np.zeros((n, n))
+
+
 def _energy_dense(flat, home, anchor_w, want, W, loops, lam, mids=None, fixed=None, bound=None):
     """Layout energy and its gradient. Terms: stay near the projected position (fold); loop ends within
     _LOOP_SLACK of each other; touching elements' (and DNA binders') boxes adjacent;
@@ -2093,32 +2110,48 @@ def _energy_dense(flat, home, anchor_w, want, W, loops, lam, mids=None, fixed=No
     `fixed` boxes (_fixed_overlap); lam * squared distance past a membrane view's one-sided bounds (`bound`,
     _past_bounds)."""
     P = flat.reshape(-1, 2)
-    n = len(P)
     grad = 2 * anchor_w * (P - home)
     E = float((anchor_w[:, 0] * ((P - home) ** 2).sum(1)).sum())
     Q = P if mids is None else P + mids  # footprint centres
     E += _fixed_overlap(Q, fixed, lam, grad)
     E += _past_bounds(P, bound, lam, grad)
-    d = Q[None, :, :] - Q[:, None, :]  # d[i, j] = Q_j - Q_i
-    sg = np.sign(d)
-    px, py = want[..., 0] - np.abs(d[..., 0]), want[..., 1] - np.abs(d[..., 1])  # overlap depth per axis
-    upper = np.triu(np.ones((n, n), bool), 1)
-
-    def pair_grad(gx, gy):  # dE/d(overlap depth) per pair (upper triangle) -> per item
-        grad[:, 0] += (gx * sg[..., 0]).sum(1) - (gx * sg[..., 0]).sum(0)
-        grad[:, 1] += (gy * sg[..., 1]).sum(1) - (gy * sg[..., 1]).sum(0)
-
-    on_x = px < py
+    cached = _DENSE_PREP.get()
+    _, _, upper, wx, wy, ci, cj, cw, bufx, bufy = (
+        cached if cached is not None and cached[0] is want and cached[1] is W else _dense_prep(want, W)
+    )
+    qx, qy = Q[:, 0], Q[:, 1]
+    dx = qx[None, :] - qx[:, None]
+    dy = qy[None, :] - qy[:, None]
+    px = wx - np.abs(dx)
+    py = wy - np.abs(dy)
     ov = upper & (px > 0) & (py > 0)
-    depth = np.where(on_x, px, py)
-    E += lam * float((depth[ov] ** 2).sum())
-    pair_grad(np.where(ov & on_x, 2 * lam * px, 0.0), np.where(ov & ~on_x, 2 * lam * py, 0.0))
-    gap = np.maximum(-px, -py)  # how far apart two boxes are beyond touching
-    ct = upper & (W > 0) & (gap > 0)
-    E += float((W[ct] * gap[ct] ** 2).sum())
-    cg = np.where(ct, 2 * W * gap, 0.0)
-    gx_side = -px >= -py
-    pair_grad(-np.where(gx_side, cg, 0.0), -np.where(~gx_side, cg, 0.0))
+    if ov.any():
+        oi, oj = np.nonzero(ov)
+        pxo, pyo = px[oi, oj], py[oi, oj]
+        on_x = pxo < pyo
+        E += lam * float((np.where(on_x, pxo, pyo) ** 2).sum())
+        bufx[oi, oj] = np.where(on_x, 2 * lam * pxo, 0.0) * np.sign(dx[oi, oj])
+        bufy[oi, oj] = np.where(on_x, 0.0, 2 * lam * pyo) * np.sign(dy[oi, oj])
+        grad[:, 0] += bufx.sum(1) - bufx.sum(0)
+        grad[:, 1] += bufy.sum(1) - bufy.sum(0)
+        bufx[oi, oj] = 0.0
+        bufy[oi, oj] = 0.0
+    if len(ci):
+        pxc, pyc = px[ci, cj], py[ci, cj]
+        gap = np.maximum(-pxc, -pyc)  # how far apart two boxes are beyond touching
+        hit = gap > 0
+        if hit.any():
+            hi, hj = ci[hit], cj[hit]
+            gh, wh = gap[hit], cw[hit]
+            E += float((wh * gh**2).sum())
+            cg = 2 * wh * gh
+            gx_side = -pxc[hit] >= -pyc[hit]
+            bufx[hi, hj] = -np.where(gx_side, cg, 0.0) * np.sign(dx[hi, hj])
+            bufy[hi, hj] = -np.where(gx_side, 0.0, cg) * np.sign(dy[hi, hj])
+            grad[:, 0] += bufx.sum(1) - bufx.sum(0)
+            grad[:, 1] += bufy.sum(1) - bufy.sum(0)
+            bufx[hi, hj] = 0.0
+            bufy[hi, hj] = 0.0
     I, OI, J, OJ, w, slack = loops
     if len(I):
         g = (P[J] + OJ) - (P[I] + OI)
@@ -2369,7 +2402,11 @@ def _attract(
     for i, xy in held.items():
         at[slot[i]] = xy
 
+    plain = not ties and not held and mirror is None
+
     def expand(z):
+        if plain:
+            return z[:-1].reshape(-1, 2)
         if held:
             P = (z[:-1].reshape(-1, 2) + at)[base]
         else:
@@ -2383,15 +2420,20 @@ def _attract(
 
     def tied(z):  # one position per orbit of symmetry copies, plus the spread between protomers
         evals[0] += 1
+        pts = z[:-1] if plain else expand(z).ravel()
         if n > _PAIR_ENERGY_ABOVE:
-            E, g = _energy(expand(z).ravel(), home, anchor_w, want, pull, loops, lam, mids, walls, reach, bound)
+            E, g = _energy(pts, home, anchor_w, want, pull, loops, lam, mids, walls, reach, bound)
         else:
-            E, g = _energy_dense(expand(z).ravel(), home, anchor_w, want, W, loops, lam, mids, walls, bound)
+            E, g = _energy_dense(pts, home, anchor_w, want, W, loops, lam, mids, walls, bound)
         g = g.reshape(-1, 2)
         if pinned:  # never moved: no gradient (L-BFGS then never steps them)
             g[pinned] = 0.0
         if still:  # keeping their height: moved sideways only, so they keep their order along it too
             g[still, 1] = 0.0
+        if plain:
+            out_g = np.empty(len(z))
+            out_g[:-1], out_g[-1] = g.ravel(), 0.0
+            return E, out_g
         gz = np.zeros((len(free), 2))
         if mirror is not None:  # the spread is fixed at 0 (no gradient)
             np.add.at(gz, base, g * flip)
@@ -2407,42 +2449,49 @@ def _attract(
 
     evals = [0]  # energy evaluations so far
     reach = want[..., 0].max(axis=1) if n > _PAIR_ENERGY_ABOVE else None  # _x_overlaps
-    lam = _LAMBDAS[0]
-    start = _snap([[items[i].cx, items[i].cy] for i in free]).reshape(-1, 2)
-    for i in held:
-        start[slot[i]] = 0.0
-    z = solve(np.append(start.ravel(), spread))
-    lam = _LAMBDAS[-1]
-    best = tied(z)[0]
-    mass = np.array([_mass(it) for it in items])
-    restart_from, starts, unstarted = evals[0], 0, 0  # the second starts' budget (_SS_RESTART_PAIRS), debug counts
-    for k in range(len(springs) - len(bridges_used), len(springs)):  # disulfides still stretched: a second start
-        i, oi, j, oj = springs[k]
-        P = expand(z)
-        gx, gy = (P[j] + oj) - (P[i] + oi)
-        if np.sqrt(gx * gx + gy * gy) <= 2 * _SS_SLACK + 1.0:
-            continue
-        mover, anchor, om, oa = (i, j, oi, oj) if mass[i] <= mass[j] else (j, i, oj, oi)
-        if mover in ties or items[mover].pinned or mover in still:
-            continue
-        hm, ha = h[mover], h[anchor]
-        gap_x, gap_y = hm[0] + ha[0] + MARGIN, hm[1] + ha[1] + MARGIN
-        if (evals[0] - restart_from) * n * n >= _SS_RESTART_PAIRS:
-            unstarted += 1
-            continue
-        starts += 1
-        for side in ((0.0, -1.0), (-gap_x, 0.0), (gap_x, 0.0), (0.0, gap_y), (0.0, -gap_y)):
-            # the lighter element brought beside its partner: just below the cysteine, or clear of its footprint
-            trial = _snap(z)  # every start on the grid (the mover's place too; a held mover's z is that place less its
-            # home, which need not be on the grid: off it, but the same on every run)
-            trial[2 * slot[mover] : 2 * slot[mover] + 2] = _snap(P[anchor] + oa - om + np.array(side))
-            if mover in held:  # a held item's z is its displacement from its home
-                trial[2 * slot[mover] : 2 * slot[mover] + 2] -= at[slot[mover]]
-            trial = solve(trial, _LAMBDAS[1:])
-            lam = _LAMBDAS[-1]
-            energy = tied(trial)[0]
-            if energy < best:
-                z, best = trial, energy
+    prep_tok = None if n > _PAIR_ENERGY_ABOVE else _DENSE_PREP.set(_dense_prep(want, W))
+    try:
+        lam = _LAMBDAS[0]
+        start = _snap([[items[i].cx, items[i].cy] for i in free]).reshape(-1, 2)
+        for i in held:
+            start[slot[i]] = 0.0
+        z = solve(np.append(start.ravel(), spread))
+        lam = _LAMBDAS[-1]
+        best = tied(z)[0]
+        mass = np.array([_mass(it) for it in items])
+        restart_from, starts, unstarted = evals[0], 0, 0  # the second starts' budget (_SS_RESTART_PAIRS), debug counts
+        for k in range(len(springs) - len(bridges_used), len(springs)):  # disulfides still stretched: a second start
+            i, oi, j, oj = springs[k]
+            P = expand(z)
+            gx, gy = (P[j] + oj) - (P[i] + oi)
+            if np.sqrt(gx * gx + gy * gy) <= 2 * _SS_SLACK + 1.0:
+                continue
+            mover, anchor, om, oa = (i, j, oi, oj) if mass[i] <= mass[j] else (j, i, oj, oi)
+            if mover in ties or items[mover].pinned or mover in still:
+                continue
+            hm, ha = h[mover], h[anchor]
+            gap_x, gap_y = hm[0] + ha[0] + MARGIN, hm[1] + ha[1] + MARGIN
+            if (evals[0] - restart_from) * n * n >= _SS_RESTART_PAIRS:
+                unstarted += 1
+                continue
+            starts += 1
+            for side in ((0.0, -1.0), (-gap_x, 0.0), (gap_x, 0.0), (0.0, gap_y), (0.0, -gap_y)):
+                # the lighter element brought beside its partner: just below the cysteine, or clear of its footprint
+                trial = _snap(
+                    z
+                )  # every start on the grid (the mover's place too; a held mover's z is that place less its
+                # home, which need not be on the grid: off it, but the same on every run)
+                trial[2 * slot[mover] : 2 * slot[mover] + 2] = _snap(P[anchor] + oa - om + np.array(side))
+                if mover in held:  # a held item's z is its displacement from its home
+                    trial[2 * slot[mover] : 2 * slot[mover] + 2] -= at[slot[mover]]
+                trial = solve(trial, _LAMBDAS[1:])
+                lam = _LAMBDAS[-1]
+                energy = tied(trial)[0]
+                if energy < best:
+                    z, best = trial, energy
+    finally:
+        if prep_tok is not None:
+            _DENSE_PREP.reset(prep_tok)
     if unstarted:
         log.debug(
             "%d stretched disulfides started again, %d not for the budget (%d items, %d pair evaluations)",
@@ -4583,6 +4632,7 @@ def _face_rows(
     band: tuple[float, float],
     level: set[str],
     limits: tuple[np.ndarray, np.ndarray] | None = None,
+    ties: dict[int, tuple[int, int]] | None = None,
 ) -> None:
     """Each face's flat helices (`faced`, _face_release's) laid out as rows, ruling R8, each within its one-sided bound
     (`limits`, _limits: a row nearer the face than its nearest CA atom holds it out there; plan 27 ruling P24). A row
@@ -4621,6 +4671,25 @@ def _face_rows(
             x0, y0, _ = faced[k]
             items[k].cx, items[k].cy, items[k].home = x0, y0, (x0, y0)
             kept[k] = False
+    if ties:  # keep symmetry copies in the same face row (or released together) so tied separation never jams
+        orbits: dict[int, list[int]] = {}
+        for i, (j, _) in ties.items():
+            orbits.setdefault(j, [j]).append(i)
+        for members in orbits.values():
+            in_face = [m for m in members if m in faced]
+            if not in_face:
+                continue
+            if len(in_face) < len(members) or any(not kept[m] for m in in_face):
+                for m in in_face:
+                    x0, y0, _ = faced[m]
+                    items[m].cx, items[m].cy, items[m].home = x0, y0, (x0, y0)
+                    kept[m] = False
+            else:
+                side = faced[in_face[0]][2]
+                y = items[max(in_face, key=lambda m: side * items[m].cy)].cy
+                for m in in_face:
+                    items[m].cy = y
+                    items[m].home = (items[m].home[0], y)
     _within(items, limits)
 
 
@@ -5421,7 +5490,7 @@ def build_layout(
         if faced:  # those beyond their chain's transmembrane span go back to the ordinary layout; the rest in rows
             faced = _face_release(items, faced, set(level or ()), kept)
             seen_span = _tm_spans(items, set(level or ()))  # each chain's columns as projected
-            _face_rows(items, faced, kept, band, set(level or ()), limits)
+            _face_rows(items, faced, kept, band, set(level or ()), limits, ties)
         heights = [it.home[1] for it in items]
         seen_x = [it.home[0] for it in items]  # projected x: the order a membrane view keeps its columns in
         curved = False  # each bent duplex laid out as one curve (na_curve); with none curvable, exactly as pieces

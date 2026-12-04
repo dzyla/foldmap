@@ -192,3 +192,88 @@ def test_parallel_helix_crossover_keeps_four_helix_bundle_side_by_side():
     assert max(ys) - min(ys) < 0.5 * mean_len, (ys, mean_len)
     assert figcheck.element_overlaps(d.layout) == []
     assert figcheck.text_collisions(d) == []
+
+
+def test_face_rows_keeps_symmetry_orbits_at_the_same_height():
+    """Symmetry copies in membrane face rows keep the same cy and kept flag so tied _push_apart never jams (12XG)."""
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from foldmap.layout import _face_rows
+
+    def _item(cx, cy, chain):
+        m = SimpleNamespace(sse=SimpleNamespace(chain=chain, id=f"{chain}:1"), length=4.0)
+        return SimpleNamespace(
+            cx=cx, cy=cy, home=(cx, cy), mid=(0.0, 0.0), half=(2.0, 0.7), members=[m], offsets=[(0.0, 0.0)]
+        )
+
+    # Item 0 (chain A) and item 1 (chain B) are tied; only item 0 is in faced -> released so heights match.
+    items = [_item(-5.0, 1.0, "A"), _item(5.0, -1.0, "B")]
+    faced = {0: (-5.0, 1.0, 1)}
+    kept = np.array([True, False])
+    _face_rows(items, faced, kept, (-4.0, 0.0), set(), None, ties={1: (0, 1)})
+    assert not kept[0] and not kept[1]
+
+
+def test_shared_item_at_membrane_limit_yields_sideways():
+    """A shared item pinned at its membrane y-limit yields sideways off a tied orbit instead of jamming (12XG)."""
+    import numpy as np
+
+    from foldmap.layout import _push_apart
+
+    xy = np.array([[-5.0, 10.5], [5.0, 10.5], [-4.8, 9.2]], float)
+    halves = np.array([[1.4, 0.8], [1.4, 0.8], [1.1, 0.8]], float)
+    mids = np.zeros_like(xy)
+    home = xy.copy()
+    limits = (np.array([3.0, 3.0, 9.2]), np.array([np.inf, np.inf, np.inf]))
+    ok = _push_apart(xy, halves, mids, home, {1: (0, 1)}, 200, None, None, 0.0, None, {2}, limits)
+    assert ok
+    assert xy[2, 1] >= 9.2 - 1e-9
+
+
+def test_dense_prep_energy_is_bit_identical_to_unprepped():
+    """Precomputed _DENSE_PREP buffers give 0-ULP identical energy and gradient to unprepped _energy_dense."""
+    import numpy as np
+
+    from foldmap import layout as flay
+
+    rng = np.random.default_rng(7)
+    n = 12
+    flat = rng.normal(0, 5, (n, 2)).ravel()
+    home = rng.normal(0, 5, (n, 2))
+    anchor_w = rng.uniform(0.02, 0.2, (n, 1))
+    h = rng.uniform(0.5, 2.0, (n, 2))
+    want = h[:, None, :] + h[None, :, :] + flay.MARGIN
+    W = np.triu(np.where(rng.random((n, n)) < 0.2, 0.5, 0.0), 1)
+    W = W + W.T
+    loops = (
+        np.arange(n - 1),
+        np.zeros((n - 1, 2)),
+        np.arange(1, n),
+        np.zeros((n - 1, 2)),
+        np.ones(n - 1),
+        np.full(n - 1, 1.5),
+    )
+    E0, g0 = flay._energy_dense(flat, home, anchor_w, want, W, loops, 10.0)
+    tok = flay._DENSE_PREP.set(flay._dense_prep(want, W))
+    try:
+        E1, g1 = flay._energy_dense(flat, home, anchor_w, want, W, loops, 10.0)
+    finally:
+        flay._DENSE_PREP.reset(tok)
+    assert E0 == E1 and np.array_equal(g0, g1)
+
+
+def test_letters_off_lines_moves_base_letter_struck_by_tie_tick():
+    """A single-stranded base letter crossed by a tie tick is re-placed clear of the tick (9QU0)."""
+    from foldmap.na_labels import _letters_off_lines
+    from foldmap.spec import draw_spec, figure_spec
+
+    d = draw_spec(figure_spec(DATA / "na" / "1EHZ.cif.gz"))
+    lay = d.layout
+    assert lay.na_letters
+    key, (x, y) = next(iter(sorted(lay.na_letters.items())))
+    tick = [[(x - 0.5, y), (x + 0.5, y)]]
+    moved = _letters_off_lines(lay, tick, lay.na_paths)
+    assert key in moved
+    assert lay.na_letters[key] != (x, y)

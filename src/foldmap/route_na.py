@@ -25,7 +25,16 @@ from .layout import (
     stem_name_keeps,
 )
 from .na_ends import SHORT_GAP, _face_label, _gap, _label_room, _tail, _trace_clear
-from .na_labels import _boxes_of, _in_sight, _label_gaps, _place_letters, _ties, _unbunch, _widen
+from .na_labels import (
+    _boxes_of,
+    _in_sight,
+    _label_gaps,
+    _letters_off_lines,
+    _place_letters,
+    _ties,
+    _unbunch,
+    _widen,
+)
 from .na_paths import (
     NAPath,
     NATie,
@@ -335,6 +344,8 @@ def route_nucleic(layout: Layout, router: _Router | None = None, loops=()) -> li
     layout.na_letters = _place_letters(layout, out)  # blind to the loops: _letters_off_loops
     layout.na_ties = _ties(layout, out, loops)
     _label_gaps(layout, out, loops)
+    if ticks := [[a, b] for t in layout.na_ties for a, b, _ in t.marks]:
+        _letters_off_lines(layout, ticks, out)
     _widen(layout, out)
     if log.isEnabledFor(logging.DEBUG):
         log.debug("%d nucleic-acid paths: %d fallbacks", len(out), sum(p.fallback for p in out))
