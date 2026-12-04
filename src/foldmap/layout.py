@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, NamedTuple
 import numpy as np
 
 from . import fallback, panels, text_metrics
-from .features import KINK_GAP, helix_bundles
+from .features import BUNDLE_COS, KINK_GAP, helix_bundles
 from .frame import Frame, RosetteFrame, symmetric_frame, view_frame
 from .model import SSE, Nucleic, Sheet, generic_label, group_by_chain, pair_places, res_ref, same_place
 from .nucleic import Stem, StemView, segment_stem, stem_axis, stem_views
@@ -1955,8 +1955,10 @@ def _contact_weights(items: list[_Item], contacts: dict[frozenset[str], int]) ->
     return w
 
 
-def _loop_springs(items: list[_Item], sses: list[SSE]) -> list[tuple[int, np.ndarray, int, np.ndarray]]:
-    """(item of a, C-port offset of a, item of b, N-port offset of b) for each loop between items."""
+def _loop_springs(items: list[_Item], sses: list[SSE]) -> list[tuple[int, np.ndarray, int, np.ndarray, float]]:
+    """(item of a, C-port offset of a, item of b, N-port offset of b, slack) for each loop between items.
+    Parallel side-by-side helices joined by a crossover loop (3D end-to-end distance longer than their centroid
+    separation) keep their 3D end-to-end distance as slack so the spring does not stack the bundle end-to-end."""
     owner = _owner(items)
     springs = []
     for a, b in zip(sses, sses[1:]):
@@ -1964,7 +1966,21 @@ def _loop_springs(items: list[_Item], sses: list[SSE]) -> list[tuple[int, np.nda
             continue
         (i, ma, oa), (j, mb, ob) = owner[a.id], owner[b.id]
         if i != j:
-            springs.append((i, np.add(oa, ma.direction * ma.length / 2), j, np.add(ob, -mb.direction * mb.length / 2)))
+            sl = _LOOP_SLACK
+            if (
+                a.kind == "H"
+                and b.kind == "H"
+                and float(np.dot(ma.direction, mb.direction)) > 0.5
+                and float(np.dot(a.axis, b.axis)) > BUNDLE_COS
+            ):
+                end_a = a.centroid + a.axis * (len(a) * HELIX_RISE * 0.5)
+                start_b = b.centroid - b.axis * (len(b) * HELIX_RISE * 0.5)
+                d_end = float(np.linalg.norm(start_b - end_a))
+                if d_end > float(np.linalg.norm(b.centroid - a.centroid)):
+                    sl = float(_snap(max(_LOOP_SLACK, d_end * SCALE)))
+            springs.append(
+                (i, np.add(oa, ma.direction * ma.length / 2), j, np.add(ob, -mb.direction * mb.length / 2), sl)
+            )
     return springs
 
 
@@ -2283,11 +2299,12 @@ def _attract(
         W[np.ix_(both, both)] = 0.0
     ci, cj = np.nonzero(np.triu(W > 0, 1))
     pull = (ci, cj, W[ci, cj])
-    springs = _loop_springs(items, sses)
+    raw_springs = _loop_springs(items, sses)
     if held:  # every loop between two held items is the reference's to place
-        springs = [x for x in springs if not (x[0] in held and x[2] in held)]
+        raw_springs = [x for x in raw_springs if not (x[0] in held and x[2] in held)]
+    springs = [(i, oi, j, oj) for i, oi, j, oj, _ in raw_springs]
     weight = [_W_SEQ] * len(springs)
-    slack = [_LOOP_SLACK] * len(springs)
+    slack = [sl for _, _, _, _, sl in raw_springs]
     for i, oi, j, oj, w, sl in extra:  # nucleic-acid strands from stem to stem
         if i in held and j in held:
             continue

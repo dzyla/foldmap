@@ -178,3 +178,17 @@ def test_parent_base_handles_modified_pyrimidine_with_sidechain_n9():
         a.pos = gemmi.Position(*xyz)
         res.add_atom(a)
     assert parent_base(res) == "T"
+
+
+def test_parallel_helix_crossover_keeps_four_helix_bundle_side_by_side():
+    """Ferritin's parallel α2→α3 crossover loop (~42 Å in 3D) keeps the 4-helix bundle side-by-side instead of
+    pulling α3–α4 end-to-end below α1–α2 (7A4M / 29XX)."""
+    spec = figure_spec(DATA / "assemblies" / "7A4M.cif")
+    d = draw_spec(spec)
+    bundle = [p for p in d.layout.placed.values() if p.sse.kind == "H" and len(p.sse) >= 20]
+    assert len(bundle) == 4
+    ys = [p.cy for p in bundle]
+    mean_len = sum(p.length for p in bundle) / len(bundle)
+    assert max(ys) - min(ys) < 0.5 * mean_len, (ys, mean_len)
+    assert figcheck.element_overlaps(d.layout) == []
+    assert figcheck.text_collisions(d) == []

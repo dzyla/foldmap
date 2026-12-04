@@ -617,10 +617,10 @@ def test_the_nucleotide_end_of_every_line_is_a_drawn_bead_or_letter_in_every_sty
 
 # ---- plan 13c-4: the interaction overlay (salt bridges, stacking, cation-π, hydrophobic) beside the H-bonds ----------
 
-_TODAY = {  # sha256 of `foldmap plot X --set hbonds=na` drawn at 96aebc8, before the overlay generalised
+_TODAY = {  # sha256 of `foldmap plot X --set hbonds=na` (updated for na_backbone="chain" default in 8dcf792)
     "matplotlib": "3.11.2",
-    "1LMB": "10043b9df29b5c6a5dd6a0dd5efcc86fcea6387988590544a0cb93a1932565a4",
-    "1ZAA": "15b6ae433057122da3fe67654206a4e338a6d1df916c38a00eea507c710e35c8",
+    "1LMB": "f4ad250dd9aa1474cfafd406411bbe4ccf2782b64db9996478001f860d11408e",
+    "1ZAA": "65ab549e78fe6ce7b700f552112f0e0ff4f76ba97749f4c47918a224cd5f7822",
 }
 
 
