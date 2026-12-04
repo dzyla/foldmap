@@ -19,6 +19,7 @@
     <a href="#how">How it works</a>
     <a href="#use">Use it</a>
     <a href="#cite">Cite</a>
+    <a href="https://foldmap.streamlit.app">App</a>
     <a class="gh" href="https://github.com/dzyla/foldmap">GitHub</a>
   </nav>
   <button id="mode-toggle" class="icon" aria-label="Switch light/dark">☾</button>
@@ -35,7 +36,8 @@
       <button class="copy" data-copy="install" aria-label="Copy install command">copy</button></div>
     <div class="install"><code id="first">foldmap plot 1LMB -o lambda.svg</code>
       <button class="copy" data-copy="first" aria-label="Copy command">copy</button></div>
-    <div class="cta"><a class="btn primary" href="#themes">Try the themes</a>
+    <div class="cta"><a class="btn primary" href="https://foldmap.streamlit.app">Launch web app ↗</a>
+      <a class="btn" href="#themes">Try the themes</a>
       <a class="btn" href="#explore">Open an explorer</a></div>
   </div>
   <figure class="hero-fig"><img src="assets/modes/dna-0.svg" alt="Topology of the Zif268 zinc fingers bound to DNA" id="hero-img"></figure>
@@ -128,8 +130,9 @@ foldmap interactive 8UTF -o explorer.html</code></pre>
     </article>
     <article class="card">
       <h3>App</h3>
-      <p>A Streamlit app: load a PDB ID or file, pick a style from previews of your structure, tune every option,
-        download SVG, PNG, PDF and layout files.</p>
+      <p>Try it online at <a href="https://foldmap.streamlit.app">foldmap.streamlit.app</a>, or run locally: load a
+        PDB ID or file, pick a style from previews of your structure, tune every option, download SVG, PNG, PDF and
+        layout files.</p>
       <pre><code>pip install "foldmap[app] @ git+https://github.com/dzyla/foldmap.git"
 foldmap app</code></pre>
     </article>

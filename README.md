@@ -24,7 +24,9 @@ structure on top, alone or over a multiple sequence alignment.
 New in this version:
 
 - **DNA and RNA drawn as their fold**: stems, hairpins, pseudoknots and junctions, nucleosome DNA round its histones,
-  contact beads checked against the file, and protein–nucleic acid hydrogen bonds on request.
+  contact beads checked against the file, protein–nucleic acid hydrogen bonds on request, new `bases` (base-coloured
+  half-rungs) and `beads` (circular nucleotide badges) stem styles, `C1′–C1′` / `CA–C1′` contact maps in the
+  interactive viewer, and older PDB v2 RNA (`C1*`/`O3*`/`O1P`) support.
 - **Figures that follow the published conventions**: TIM barrels and Rossmann folds as a βα row, kinked helices
   split (globin A/B), bulged strands kept whole, chromophores kept in the chain, symmetric dimers drawn as mirror
   images (a two-fold assembly of one-chain copies seen from the side of its dyad, one copy the other's mirror image), conventional names (`--names`) and domain colours with a domain bar.
@@ -135,7 +137,7 @@ alt="Interactive page: topology, 3D model and contact map side by side">
 </p>
 
 `foldmap interactive` writes one HTML page with the topology, the 3D model and a residue contact map side by
-side.
+side (`CA–CA` for proteins, `C1′–C1′` for DNA/RNA, and combined `CA / C1′` for protein–nucleic acid complexes).
 
 | Action | Effect |
 | --- | --- |
@@ -773,8 +775,10 @@ foldmap plot 1LMB --set hbonds=na --set hbond_max=16 -o 1lmb.svg     # protein�
 ```
 
 `na_style` chooses how stems are drawn (layout is unaffected): `ladder` (rails and base-pair rungs; the default),
-`ribbon` (a double helix; the `presentation` and `cartoon` themes), `block` (bars; `minimal` and `print`) or
-`letters` (only the base letters). A large RNA cropped by `na_extent auto` switches `ladder` to `block`. `na_extent`
+`bases` (base-coloured half-rungs with per-chain backbones and wobble dots), `beads` (VARNA/R2DT-style circular
+nucleotide badges with per-chain or contact-coloured rims), `ribbon` (a double helix; the `presentation` and `cartoon`
+themes), `block` (bars; `minimal` and `print`) or `letters` (only the base letters). A large RNA cropped by
+`na_extent auto` switches `ladder`, `bases` and `beads` to `block`. `na_extent`
 chooses what is drawn and placed (a layout key): `auto` (everything up to 300 nt, otherwise the stems the protein
 touches, with gaps marked), `contacts` (the stretch the protein touches, with 6 nt beyond) or `all`. `dna_extent` is
 an alias of `na_extent`.

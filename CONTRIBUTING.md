@@ -22,19 +22,17 @@ and none of them is unseen now:
   prospective evaluation at that commit. It has been looked at since (its entries 9FZL and 6UW4 are named by tuned
   constants, and plan 28 diagnosed every multi-domain failure on it), so it is no unseen set for a change now
   (`docs/model/index.md`, `docs/validation/sensitivity/report.md`).
-- the fourth sample, fixed in `docs/validation/fourth-sample-protocol.md`: drawn and run once at the frozen release,
-  the paper's headline count. Do not draw it, run it or tune on it.
+- `random100-fourth/`: the fourth sample (`docs/validation/fourth-sample-protocol.md`), drawn and run once at the
+  frozen release as the paper's headline count. Do not tune on it.
 - the other campaigns (`na/`, `domain-uncertainty/`, `homologues/` and so on) cover their own subsystems.
 
-**Until the fourth sample has been drawn and run**, no new random sample is drawn from entries released on or before
-its cutoff (2026-10-13): such a draw could hold the fourth sample's entries, and looking at foldmap's results on any of
-them voids it. A change made before then is measured on the regression sets and says so, as plan 28's NA fixes did
-(ruling Q37). A development sample (plan 29 onward) is drawn from entries released **after** the cutoff, so it is
-disjoint from the fourth sample by construction (ruling Q59), and excludes the earlier samples' ids too:
+A new development sample (plan 29 onward) is drawn from entries released **after** the fourth sample's cutoff
+(2026-10-13), excluding all four committed samples:
 
     python scripts/random100.py sample --seed N --released-after 2026-10-13 --out docs/validation/<name>/sample.json \
         --exclude docs/validation/random100/sample.json --exclude docs/validation/random100-heldout/sample.json \
-        --exclude docs/validation/random100-third/sample.json --no-alphafold
+        --exclude docs/validation/random100-third/sample.json --exclude docs/validation/random100-fourth/sample.json \
+        --no-alphafold
 
 Development samples draw no AlphaFold models (`--no-alphafold`, ruling Q61), because an AlphaFold pool has no release
 window: it could hold the fourth sample's models.
