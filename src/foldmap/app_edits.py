@@ -73,7 +73,7 @@ def hex_colour(value, default: str) -> str:
 def _na_backbone_parts(text: str) -> tuple:
     text = (text or "").strip()
     if text in ("", "modality", "chain", "ink"):
-        return (text or "modality", NA_BACKBONE_COLOUR)
+        return (text or "chain", NA_BACKBONE_COLOUR)
     return ("colour", hex_colour(text, NA_BACKBONE_COLOUR))
 
 

@@ -107,8 +107,11 @@ def test_style_choices_are_segmented_with_the_style_values():
 
 def test_nucleic_acid_block_only_with_nucleic_acid():
     assert "na_style" not in widget_keys(opened(DATA / "1UBQ.cif").sidebar, skip=())
-    keys = widget_keys(opened(DATA / "1LMB.cif").sidebar, skip=())
-    assert {"na_style", "na_extent", "na_backbone__mode", "dna_color", "rna_color", "check_contacts"} <= set(keys)
+    at = opened(DATA / "1LMB.cif")
+    keys = widget_keys(at.sidebar, skip=())
+    assert {"na_style", "na_extent", "na_backbone__mode", "check_contacts"} <= set(keys)
+    at.segmented_control(key="na_backbone__mode").set_value("modality").run()
+    assert {"dna_color", "rna_color"} <= set(widget_keys(at.sidebar, skip=()))
 
 
 def test_rna_example_and_stems_styles_render_in_app():

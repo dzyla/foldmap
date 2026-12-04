@@ -20,6 +20,7 @@ from typing import NamedTuple
 import numpy as np
 from matplotlib import colormaps, rc_context
 from matplotlib.axes import Axes
+from matplotlib.collections import LineCollection
 from matplotlib.colors import to_hex, to_rgba
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
@@ -107,7 +108,7 @@ from .layout import (
 )
 from .model import SSE, group_by_chain
 from .na_paths import _local, among, midway
-from .palette import BACK_SHADE, PALETTES, chain_colors, darken, delta_e, text_color_on, tint
+from .palette import _PASS_STEPS, BACK_SHADE, PALETTES, chain_colors, darken, delta_e, text_color_on, tint
 from .provenance import as_text, figure_provenance, with_desc
 from .route import Loop, boxes_meeting, clip_len, clip_lengths
 from .style import _ALIASES, CHOICES, MODALITIES, Style, backbone_overrides, interactions_of
@@ -292,15 +293,17 @@ def _dna_colours(style: str) -> tuple[str, str, str]:
     return _DNA_DARK if _luminance(_BACKGROUND.get()) < 0.5 else _DNA[style]
 
 
-_CHAIN_POOL = (  # na_backbone=chain: colours for nucleic-acid chains, the one furthest from those already used first
-    "#8c564b",
-    "#6a3d9a",
-    "#1b7f79",
-    "#b15928",
-    "#4d6b1f",
-    "#a6275a",
-    "#2b5c9e",
-    "#7a6a00",
+_CHAIN_POOL = (  # na_backbone=chain: vivid NA colours, picked furthest in ΔE from protein chains and each other
+    "#b2182b",  # crimson
+    "#6a3d9a",  # royal purple
+    "#0f766e",  # deep teal
+    "#4d6b1f",  # forest olive
+    "#8c564b",  # chestnut
+    "#3730a3",  # deep indigo
+    "#a6275a",  # berry
+    "#7a6a00",  # dark bronze
+    "#0e7490",  # dark cyan
+    "#9a3412",  # burnt sienna
 )
 
 
@@ -314,19 +317,35 @@ def backbone_colours(
     light page one that is too pale is darkened); colours that already stand out are used exactly as given."""
     over = backbone_overrides(look.backbone_colors)
     strands = layout.nucleic.strands if layout.nucleic is not None else []
-    rna = {s.chain: s.rna for s in reversed(strands)}  # a chain's first strand decides its modality
+    rna: dict[str, bool] = {}
+    for s in strands:
+        rna.setdefault(s.chain, s.rna)  # a chain's first strand decides its modality
     known = {*protein, *rna, *layout.res_chain}
     for key in over:
         if key not in MODALITIES and key not in known:
             raise ValueError(f"backbone_colors: unknown chain {key!r}; this figure has {', '.join(sorted(known))}")
     mode = look.na_backbone
-    taken = [look.ink, *(colors[c] for c in protein if c in colors)]
+    taken = [look.ink, look.background, *(colors[c] for c in protein if c in colors)]
+    used_pool: set[str] = set()
+    extra_pool: list[str] | None = None
     na: dict[str, str] = {}
     for chain, is_rna in rna.items():
         if mode == "ink":
             colour = _dna_colours(look.fill)[0]
         elif mode == "chain":
-            colour = max(_CHAIN_POOL, key=lambda c: min(delta_e(c, t) for t in taken))
+            pool = [c for c in _CHAIN_POOL if c not in used_pool]
+            if not pool:
+                if extra_pool is None:
+                    extra_pool = [
+                        (tint if kind == "tint" else darken)(c, amt) for kind, amt in _PASS_STEPS for c in _CHAIN_POOL
+                    ]
+                pool = [c for c in extra_pool if c not in used_pool] or list(_CHAIN_POOL)
+            if not protein and not used_pool:
+                first = look.rna_color if is_rna else _CHAIN_POOL[0]
+                colour = first if first in pool else pool[0]
+            else:
+                colour = max(pool, key=lambda c: min(delta_e(c, t) for t in taken))
+            used_pool.add(colour)
             taken.append(colour)
         elif mode == "modality":
             colour = look.rna_color if is_rna else look.dna_color
@@ -420,10 +439,15 @@ class _NAInk(NamedTuple):
     wide: float  # the backbone's weight (Layout.na_line): rails, runs, ribbon tubes and block edges
     chain_wide: dict = {}  # chain -> its weight's factor set by hand (Layout.na_widths; elstyle)
     bases: list = []  # per strand, parent base letters
+    nt_colour: Callable[[tuple[int, int]], str] | None = None  # per-nucleotide colour when color_by != chain/domain
 
     def colour(self, strand: int) -> str:
         """The backbone colour of a strand: stem rails, ribbons, blocks, paths, hairpins, ties."""
         return self.backbone[self.chains[strand]]
+
+    def at_colour(self, key: tuple[int, int]) -> str:
+        """Per-nucleotide colour when `color_by` maps a sequence/feature ramp, else the strand's backbone colour."""
+        return self.nt_colour(key) if self.nt_colour is not None else self.colour(key[0])
 
     def weight(self, strand: int) -> float:
         """The backbone weight of a strand: `wide`, times its chain's factor set by hand."""
@@ -472,10 +496,10 @@ def _base_rungs(ink: _NAInk, g: str, pairs, point_of) -> None:
         frac = 0.54 if (a_pur and not b_pur) else (0.46 if (b_pur and not a_pur) else 0.5)
         gap = min(0.1, dist * 0.12)
         p_end, q_end = p + u * (dist * frac - gap), p + u * (dist * frac + gap)
-        for seg, base in (((p, p_end), ba), ((q, q_end), bb)):
+        for seg, base, key in (((p, p_end), ba, (a, i)), ((q, q_end), bb, (b, j))):
             (line,) = ink.ax.plot(
                 *np.c_[seg[0], seg[1]],
-                color=_BASE_COLORS[base],
+                color=ink.nt_colour(key) if ink.nt_colour is not None else _BASE_COLORS[base],
                 lw=ink.lw * 3.0,
                 solid_capstyle="butt",
                 zorder=Z["na-rung"],
@@ -536,14 +560,35 @@ def _bead_rungs(ink: _NAInk, g: str, pairs, point_of) -> None:
 
 
 def _stem_rails(ink: _NAInk, k: int, d: PlacedStem, lw_scale: float = 2.2) -> None:
+    pts_of = {key: d.point(key, 0.3 if key in d.bulges else 0.0) for key in d.axial}
+    if ink.nt_colour is not None:
+        n = 0
+        for sign in (1, -1):
+            keys = sorted((key for key in d.axial if d.side[key] == sign), key=lambda key: d.axial[key])
+            if len(keys) < 2:
+                continue
+            pts = np.array([pts_of[key] for key in keys])
+            segs = np.stack([pts[:-1], pts[1:]], axis=1)
+            cols = [ink.at_colour(key) for key in keys[:-1]]
+            w = max(ink.weight(key[0]) for key in keys)
+            lc = LineCollection(
+                segs,
+                colors=cols,
+                linewidths=ink.lw * lw_scale * w,
+                capstyle="round",
+                joinstyle="round",
+                zorder=Z["na-front"],
+            )
+            lc.set_gid(f"na:stem:{k}:rails" if n == 0 else f"na:stem:{k}:rails:{n + 1}")
+            ink.ax.add_collection(lc)
+            n += 1
+        return
     rails: dict[tuple, list] = {}  # (backbone colour, weight) -> its rails (one unless a duplex mixes chains)
     for sign in (1, -1):
         keys = sorted((key for key in d.axial if d.side[key] == sign), key=lambda key: d.axial[key])
         for drawn in dict.fromkeys((ink.colour(key[0]), ink.weight(key[0])) for key in keys):
             mine = [key for key in keys if (ink.colour(key[0]), ink.weight(key[0])) == drawn]
-            rails.setdefault(drawn, []).append(
-                np.array([d.point(key, 0.3 if key in d.bulges else 0.0) for key in mine])
-            )
+            rails.setdefault(drawn, []).append(np.array([pts_of[key] for key in mine]))
     for n, ((colour, weight), parts) in enumerate(rails.items()):
         rail = PathPatch(
             _compound([r for r in parts if len(r) > 1], closed=False),
@@ -613,9 +658,13 @@ def _ribbon(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> N
     """The double helix, front and back backbones from one repeated turn, a rung per pair; no stem letters
     (the helix itself is the drawing). Beads sit on the backbone, in the strand's backbone colour."""
     colour, weight = {}, {}  # backbone slot -> colour and weight of the strand drawn there
+    by_slot: dict[int, list[tuple[int, int]]] = {}
     for key in sorted(d.axial):
-        colour.setdefault(_ribbon_side(d, key), ink.colour(key[0]))
-        weight.setdefault(_ribbon_side(d, key), ink.weight(key[0]))
+        by_slot.setdefault(_ribbon_side(d, key), []).append(key)
+    for slot, keys in by_slot.items():
+        mid = keys[len(keys) // 2]
+        colour[slot] = ink.at_colour(mid)
+        weight[slot] = ink.weight(mid[0])
     slots: dict[str, list[int]] = {}  # colour -> its backbones (one colour unless a duplex mixes chains)
     for slot, c in sorted(colour.items()):
         slots.setdefault(c, []).append(slot)
@@ -658,8 +707,11 @@ def _block(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> No
     """A bar between the two rails, named inside (P1, DNA 1a ...); no letters. A duplex of two colours is two
     half bars."""
     colour = {}  # side -> colour of the strand on it
-    for key in sorted(d.axial):
-        colour.setdefault(d.side[key], ink.colour(key[0]))
+    by_side: dict[int, list[tuple[int, int]]] = {}
+    for key in sorted(d.axial, key=lambda key: d.axial[key]):
+        by_side.setdefault(d.side[key], []).append(key)
+    for side, keys in by_side.items():
+        colour[side] = ink.at_colour(keys[len(keys) // 2])
     halves = [colour.get(1, colour.get(-1)), colour.get(-1, colour.get(1))]
     r = d.rail
     shown = [halves[0]] if halves[0] == halves[1] else halves
@@ -731,6 +783,33 @@ _STEM_STYLES = {
 def _curve_rails(ink: _NAInk, g: str, c) -> None:
     """A rail per strand along each side of the curve, from its first nucleotide to its last (through the stretches
     where the pieces' joints were)."""
+    base_lw = float(np.multiply(ink.lw, 2.2))
+    if ink.nt_colour is not None:
+        n = 0
+        for side in (1, -1):
+            keys = sorted((key for key in c.at if c.side[key] == side), key=lambda key: c.at[key])
+            if len(keys) < 2:
+                continue
+            segs, cols = [], []
+            for a, b in zip(keys, keys[1:]):
+                pts = c.offset_line(c.at[a], c.at[b], side * c.rail)
+                for p, q in zip(pts, pts[1:]):
+                    segs.append([p, q])
+                    cols.append(ink.at_colour(a))
+            if segs:
+                w = max(ink.weight(key[0]) for key in keys)
+                lc = LineCollection(
+                    segs,
+                    colors=cols,
+                    linewidths=base_lw * w,
+                    capstyle="round",
+                    joinstyle="round",
+                    zorder=Z["na-front"],
+                )
+                lc.set_gid(f"{g}:rails" if n == 0 else f"{g}:rails:{n + 1}")
+                ink.ax.add_collection(lc)
+                n += 1
+        return
     groups: dict[tuple[int, int], list[float]] = {}  # (side, strand) -> arc lengths of its nucleotides
     for key, s in c.at.items():
         groups.setdefault((c.side[key], key[0]), []).append(s)
@@ -744,7 +823,7 @@ def _curve_rails(ink: _NAInk, g: str, c) -> None:
             _compound(parts, closed=False),
             fc="none",
             ec=colour,
-            lw=ink.lw * 2.2 * weight,
+            lw=base_lw * weight,
             capstyle="round",
             joinstyle="round",
             zorder=Z["na-front"],
@@ -863,8 +942,11 @@ def _curve_block(ink: _NAInk, g: str, c, letters: dict) -> None:
     """A band between the two rails along the curve, named inside at its middle; its first pair's numbers beside
     it, where the ladder's name goes."""
     colour = {}
-    for key in sorted(c.at):
-        colour.setdefault(c.side[key], ink.colour(key[0]))
+    by_side: dict[int, list[tuple[int, int]]] = {}
+    for key in sorted(c.at, key=lambda key: c.at[key]):
+        by_side.setdefault(c.side[key], []).append(key)
+    for side, keys in by_side.items():
+        colour[side] = ink.at_colour(keys[len(keys) // 2])
     halves = [colour.get(1, colour.get(-1)), colour.get(-1, colour.get(1))]
     shown = [halves[0]] if halves[0] == halves[1] else halves
     s0, s1 = c.extent()
@@ -946,17 +1028,40 @@ def _draw_strands(ink: _NAInk, layout: Layout, style: str, where: dict, letters:
     for n, path in enumerate(layout.na_paths):
         pts = np.asarray(path.points, float)
         gap = path.kind == "gap"
-        (line,) = ink.ax.plot(
-            pts[:, 0],
-            pts[:, 1],
-            color=ink.colour(path.strand),
-            lw=ink.lw * (1.0 if gap else NA_RUN_W * ink.weight(path.strand)),
-            ls=((0, (2, 2)) if path.label else (0, (1, 1.5))) if gap else "-",
-            solid_capstyle="round",
-            solid_joinstyle="round",
-            zorder=Z["na-run"],
-        )
-        line.set_gid(f"na:run:{n}")
+        if ink.nt_colour is not None and not gap and len(pts) > 1 and path.nts:
+            nt_pts = np.asarray(path.nt_xy, float).reshape(-1, 2)
+            segs = np.stack([pts[:-1], pts[1:]], axis=1)
+            mids = (pts[:-1] + pts[1:]) * 0.5
+            dist = np.hypot(mids[:, None, 0] - nt_pts[None, :, 0], mids[:, None, 1] - nt_pts[None, :, 1])
+            nearest = np.argmin(dist, axis=1)
+            cols = [ink.at_colour((path.strand, path.nts[int(idx)])) for idx in nearest]
+            lc = LineCollection(
+                segs,
+                colors=cols,
+                linewidths=ink.lw * NA_RUN_W * ink.weight(path.strand),
+                capstyle="round",
+                joinstyle="round",
+                zorder=Z["na-run"],
+            )
+            lc.set_gid(f"na:run:{n}")
+            ink.ax.add_collection(lc)
+        else:
+            col = (
+                ink.at_colour(path.between[0])
+                if ink.nt_colour is not None and not gap and path.between
+                else ink.colour(path.strand)
+            )
+            (line,) = ink.ax.plot(
+                pts[:, 0],
+                pts[:, 1],
+                color=col,
+                lw=ink.lw * (1.0 if gap else NA_RUN_W * ink.weight(path.strand)),
+                ls=((0, (2, 2)) if path.label else (0, (1, 1.5))) if gap else "-",
+                solid_capstyle="round",
+                solid_joinstyle="round",
+                zorder=Z["na-run"],
+            )
+            line.set_gid(f"na:run:{n}")
         if path.label:  # where routing put it (_label_gaps), else standing on the gap's midpoint
             xy, va = (path.label_xy, "center") if path.label_xy is not None else (midway(path.points), "bottom")
             t = ink.ax.text(*xy, path.label, ha="center", va=va, fontsize=ink.font * 0.75, color=ink.front)
@@ -1034,7 +1139,7 @@ def _draw_na_marks(ink: _NAInk, layout: Layout, style: str, residue_colour, pt_p
                 dot = Circle(
                     xy,
                     _DNA_TUBE * 0.55,
-                    fc=_BASE_COLORS[ink.base(key)],
+                    fc=ink.nt_colour(key) if ink.nt_colour is not None else _BASE_COLORS[ink.base(key)],
                     ec=_BACKGROUND.get(),
                     lw=ink.lw * 0.4,
                     zorder=Z["na-front"] + 0.05,
@@ -1046,10 +1151,14 @@ def _draw_na_marks(ink: _NAInk, layout: Layout, style: str, residue_colour, pt_p
         for key, xy in sorted(where.items()):
             hit = touched.get(key)
             lab = na.strands[key[0]].labels[key[1]]
-            base_col = _BASE_COLORS[ink.base(key)]
-            fc = darken(base_col, 0.35) if dark_bg else tint(base_col, 0.35)
+            if ink.nt_colour is not None:
+                fc = ink.nt_colour(key)
+                ec = hit[1] if hit else darken(fc, BACK_SHADE)
+            else:
+                base_col = _BASE_COLORS[ink.base(key)]
+                fc = darken(base_col, 0.35) if dark_bg else tint(base_col, 0.35)
+                ec = hit[1] if hit else ink.colour(key[0])
             bead_fill[key] = fc
-            ec = hit[1] if hit else ink.colour(key[0])
             circ = Circle(xy, _BEAD_R, fc=fc, ec=ec, lw=ink.lw * (1.8 if hit else 0.9), zorder=Z["na-front"] + 0.1)
             circ.set_gid(f"na:bead:{lab.chain}:{lab.tag}")
             ink.ax.add_patch(circ)
@@ -1083,7 +1192,7 @@ def _draw_na_marks(ink: _NAInk, layout: Layout, style: str, residue_colour, pt_p
                     rotation_mode="anchor",
                     fontsize=ink.font * 0.75,
                     fontweight="bold" if hit else "normal",
-                    color=hit[1] if hit else ink.colour(key[0]) if style == "letters" else ink.front,
+                    color=hit[1] if hit else ink.at_colour(key) if style == "letters" else ink.front,
                     zorder=Z["label"],
                 )
             t.set_gid(f"na:nt:{lab.chain}:{lab.tag}")
@@ -1112,6 +1221,76 @@ def _draw_na_marks(ink: _NAInk, layout: Layout, style: str, residue_colour, pt_p
         )
         t.set_gid(f"na:end:{strand.id}:{end}")
     ink.ax.figure.foldmap_beads = ContactBeads(marks, residue_colour)
+
+
+def _na_colouring(layout: Layout, look: Style, backbone: dict[str, str]) -> Callable[[tuple[int, int]], str] | None:
+    """Per-nucleotide colour function for `look.color_by` (None for chain/domain: use per-chain backbone colours)."""
+    na = layout.nucleic
+    if na is None or not na.strands or look.color_by in ("chain", "domain"):
+        return None
+    if look.color_by in ("sequence", "shade"):
+        pos: dict[tuple[int, int], float] = {}
+        by_chain: dict[str, list[tuple[int, int]]] = {}
+        for s, strand in enumerate(na.strands):
+            by_chain.setdefault(strand.chain, []).extend((s, i) for i in range(len(strand.labels)))
+        for keys in by_chain.values():
+            denom = max(len(keys) - 1, 1)
+            for k, key in enumerate(keys):
+                pos[key] = k / denom if len(keys) > 1 else 0.5
+        if look.color_by == "sequence":
+            return lambda key: sequence_colour(pos.get(key, 0.5), look.sequence_map)
+        return lambda key: _shade(backbone[na.strands[key[0]].chain], pos.get(key, 0.5))
+    if look.color_by == "sstype":
+        paired = {x for p in na.base_pairs for x in ((p.a, p.i), (p.b, p.j))}
+        return lambda key: _SSTYPE["E"] if key in paired else _SSTYPE["G"]
+    if look.color_by == "plddt":
+        b_all = [float(v) for s in na.strands if s.b is not None for v in s.b]
+        if not b_all:
+            return lambda key: NO_DATA
+        ref = plddt_percent([*(layout.res_b or ()), *b_all])
+        na_pct = ref[len(layout.res_b or ()) :]
+        lookup: dict[tuple[int, int], float] = {}
+        idx = 0
+        for s, strand in enumerate(na.strands):
+            if strand.b is None:
+                continue
+            for i in range(len(strand.b)):
+                lookup[(s, i)] = na_pct[idx]
+                idx += 1
+        return lambda key: plddt_colour(lookup[key]) if key in lookup else NO_DATA
+    if look.color_by == "bfactor":
+        b_na = [float(v) for s in na.strands if s.b is not None for v in s.b]
+        if not b_na:
+            return lambda key: property_colour(0.5, "bfactor")
+        b_all = [*(layout.res_b or ()), *b_na]
+        lo, hi = min(b_all), max(b_all)
+        return lambda key: (
+            property_colour((float(na.strands[key[0]].b[key[1]]) - lo) / (hi - lo) if hi > lo else 0.5, "bfactor")
+            if na.strands[key[0]].b is not None
+            else NO_DATA
+        )
+    if look.color_by == "data":
+        data = getattr(layout, "residue_data", None)
+        if data is None or not data.values:
+            return lambda key: DATA_NONE
+        scale = data_scale(layout)
+        if scale is not None:
+
+            def by_num(key: tuple[int, int]) -> str:
+                lab = na.strands[key[0]].labels[key[1]]
+                v = data.values.get((lab.chain, lab.tag))
+                return scale.colour(v) if v is not None else DATA_NONE
+
+            return by_num
+        cats = data_categories(layout)
+
+        def by_cat(key: tuple[int, int]) -> str:
+            lab = na.strands[key[0]].labels[key[1]]
+            v = data.values.get((lab.chain, lab.tag))
+            return cats[v][0] if v in cats else DATA_BODY
+
+        return by_cat
+    return lambda key: NO_DATA
 
 
 def _draw_nucleic(
@@ -1144,6 +1323,7 @@ def _draw_nucleic(
         layout.na_line,
         dict(layout.na_widths),
         [s.bases for s in na.strands],
+        _na_colouring(layout, look, backbone),
     )
     style = _na_style(layout, look)
     where = nucleotide_points(layout, style)  # nucleotide -> where it is drawn (bead and hydrogen bonds go there)
@@ -3929,8 +4109,16 @@ def _legend_entries(
                 entries.append((MATE_GREY, "neighbouring subunits (′, ″)"))
         else:
             entries.append((MATE_GREY, "symmetry copies" if look.highlight in ("asu", "protomer") else "other chains"))
+    has_na = layout.nucleic is not None and bool(layout.nucleic.strands)
+    na_chain_count = len({s.chain for s in layout.nucleic.strands}) if has_na else 0
     if look.color_by == "sequence":
-        entries = [(None, "N → C" + (" (each chain)" if len(chains) > 1 else ""))]
+        if chains and has_na:
+            label = "N → C / 5′ → 3′" + (" (each chain)" if len(chains) + na_chain_count > 1 else "")
+        elif has_na:
+            label = "5′ → 3′" + (" (each chain)" if na_chain_count > 1 else "")
+        else:
+            label = "N → C" + (" (each chain)" if len(chains) > 1 else "")
+        entries = [(None, label)]
     elif look.color_by in _PROPERTY:
         entries = [(("ramp", look.color_by), _PROPERTY[look.color_by][3])]
     elif look.color_by == "plddt":
@@ -3944,6 +4132,8 @@ def _legend_entries(
         entries = [
             (_SSTYPE[k], name) for k, name in (("H", "helix"), ("E", "strand"), ("G", "3₁₀ helix")) if k in kinds
         ]
+        if has_na:
+            entries += [(_SSTYPE["E"], "NA stem"), (_SSTYPE["G"], "NA loop")]
     elif domain_coloured(look, layout):  # one entry per domain, in place of the chains; the greys kept
         grey = [e for e in entries if e[0] == MATE_GREY]
         named = {k for _, ids in layout.domains for k in ids}
@@ -3953,7 +4143,7 @@ def _legend_entries(
         entries = _domain_entries(layout) + grey
     for kind in dict.fromkeys(m["feature"].type for m in umarks):  # UniProt site types shown
         entries.append((SITE_COLOURS.get(kind, "#555555"), f"{kind.lower()} (UniProt)"))
-    if layout.nucleic is not None and layout.nucleic.strands and look.legend:
+    if has_na and look.legend and look.color_by in ("chain", "domain", "shade"):
         strands = layout.nucleic.strands
         ids = sorted({s.chain for s in strands})
         groups: dict[str, list] = {}  # one entry per backbone colour: the chains drawn in it

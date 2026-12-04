@@ -1024,7 +1024,7 @@ def test_strands_without_pairs_are_traced(monkeypatch):
     assert lay.stems == [] and set(lay.na_traces) == {0, 1, 2}
     assert [p.kind for p in lay.na_paths] == ["trace"] * 3
     assert len(_gid(fig, "na:nt:")) == 70 and len(_gid(fig, "na:end:")) == 6
-    assert any("DNA (C, D, E)" in t.get_text() for t in fig.axes[0].texts)
+    assert all(any(f"DNA ({c})" in t.get_text() for t in fig.axes[0].texts) for c in ("C", "D", "E"))
 
 
 def test_plot_warns_about_strands_drawn_as_fallbacks(tmp_path, capsys, monkeypatch):
@@ -1467,8 +1467,10 @@ def _loop_colours(fig):
 
 def test_dna_and_rna_backbones_have_their_own_colours_and_protein_loops_stay_ink():
     rails, runs = _backbone(_fig(LMB))
-    assert rails and set(rails + runs) == {"#8c564b"}
+    assert len(set(rails)) == 2  # default na_backbone=chain: each DNA strand gets its own distinct colour
     assert _loop_colours(_fig(LMB)) == {"#000000"}
+    rails_m, runs_m = _backbone(_fig(LMB, "na_backbone=modality"))
+    assert rails_m and set(rails_m + runs_m) == {"#8c564b"}
     rails, runs = _backbone(_fig(_path("1EHZ")))
     assert rails and set(rails + runs) == {"#6a3d9a"}
 

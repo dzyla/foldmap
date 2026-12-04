@@ -295,6 +295,7 @@ class NAStrand:
     cut5: bool = False  # cropped, or a chain break: the molecule continues beyond its 5' end
     cut3: bool = False  # ... beyond its 3' end
     bases: str = ""  # the parent base letter per nucleotide (A C G U T I; N when it has none); "N" throughout if unset
+    b: np.ndarray | None = None  # per-nucleotide B-factor / pLDDT from C1' (n,)
 
     def __post_init__(self):
         if not self.bases:
@@ -477,6 +478,7 @@ def _cut(na: Nucleic, windows: dict[int, list[tuple[int, int]]]) -> Nucleic:
                     s.cut5 or lo > 0 or k in joined,
                     s.cut3 or hi < len(s) - 1 or k in after,
                     s.bases[lo : hi + 1],
+                    s.b[lo : hi + 1] if s.b is not None else None,
                 )
             )
             last, left_out, pos = len(strands) - 1, 0, hi + 1

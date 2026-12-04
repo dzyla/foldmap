@@ -602,6 +602,7 @@ def _nucleic_strands(model):
                     np.array([r.find_atom("C1'", "*").pos.tolist() for r in run]),
                     rna,
                     bases="".join(parent_base(r) or "N" for r in run),
+                    b=np.array([r.find_atom("C1'", "*").b_iso for r in run], float),
                 ),
                 run,
             )

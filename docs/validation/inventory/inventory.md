@@ -1442,7 +1442,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `render:_bead_rungs:argument:0.9@bd9c5529` | argument | 0.9 | lw=ink.lw * 0.9, | convention | stroke weight of double/triple H-bond bars in na_style=beads | - | test_v1_fixes |
 | `render:_bead_rungs:argument:1.2@df43c0ee` | argument | 1.2 | lw=ink.lw * 1.2, | convention | stroke weight of single pair bar in na_style=beads | - | test_v1_fixes |
 | `render:_stem_rails:default:lw_scale` | default | 2.2 | def _stem_rails(ink: _NAInk, k: int, d: PlacedStem, lw_scale: float = 2.2) -> None: | convention | stem backbone stroke multiplier (shared by ladder, bases, beads) | - | test_v1_fixes |
-| `render:_stem_rails:argument:0.3@96e0981f` | argument | 0.3 | np.array([d.point(key, 0.3 if key in d.bulges else 0.0) for key in mine]) | convention | outward bulge offset on a stem rail (shared from _ladder) | - | test_v1_fixes |
+| `render:_stem_rails:argument:0.3@80f16cd5` | argument | 0.3 | pts_of = {key: d.point(key, 0.3 if key in d.bulges else 0.0) for key in d.axial} | convention | outward bulge offset on a stem rail (shared from _ladder) | - | test_v1_fixes |
 | `render:_beads:argument:1.5@8a1b8ecb` | argument | 1.5 | _stem_rails(ink, k, d, lw_scale=1.5) | convention | lighter backbone rail behind circular badges in na_style=beads | - | test_v1_fixes |
 | `render:_beads:argument:0.3@8a8b853c` | argument | 0.3 | letters[key] = (d.point(key, 0.3 if key in d.bulges else 0.0), _upright(d.angle)) | convention | outward bulge offset matching _stem_rails for na_style=beads | - | test_v1_fixes |
 | `render:_draw_stem_label:argument:0.8@689a8d37` | argument | 0.8 | *text_anchor(d.name, True, stem_label_pos(d), ink.em * 0.8, _upright(d.angle)), | unknown | - | - | - |
@@ -1454,7 +1454,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `render:_block:argument:0.75@1fe018cb` | argument | 0.75 | *text_anchor(first, False, stem_label_pos(d), ink.em * 0.75, _upright(d.angle)), | unknown | - | na_text_keepoff | - |
 | `render:_block:argument:0.75@248ad675` | argument | 0.75 | fontsize=ink.font * 0.75, # a base letter's size: the stem's name slot, empty in this style | unknown | - | na_text_keepoff | - |
 | `render:_letters:argument:0.3@35f266b2` | argument | 0.3 | _rung_lines(ink, k, d, inset=0.3) | unknown | - | - | - |
-| `render:_curve_rails:argument:2.2@b066c232` | argument | 2.2 | lw=ink.lw * 2.2 * weight, | unknown | - | - | - |
+| `render:_curve_rails:argument:2.2@5e56c183` | argument | 2.2 | base_lw = float(np.multiply(ink.lw, 2.2)) | unknown | - | - | - |
 | `render:_curve_rungs:argument:1e-9@b4b83675` | argument | 1e-9 | v = (q - p) / max(float(np.hypot(*(q - p))), 1e-9) | convention | a floating-point tolerance | - | - |
 | `render:_curve_rungs:argument:1.4@61cc0b8b` | argument | 1.4 | lw=ink.lw * 1.4, | unknown | - | - | - |
 | `render:_curve_rungs:argument:1.5@24372526` | argument | 1.5 | ls=(0, (1, 1.5)) if pair in ink.gu else "-", | unknown | - | - | - |

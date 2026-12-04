@@ -216,6 +216,7 @@ def test_the_nucleic_acid_legend_entry_is_a_thick_stroke_in_the_backbone_colour_
         fig = _build(
             "1LMB",
             palette=look.palette,
+            na_backbone="modality",
             dna_color=look.dna_color,
             fill=look.fill,
             background=look.background,

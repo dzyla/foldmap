@@ -158,9 +158,10 @@ def test_duplex_is_drawn_as_a_double_helix_from_one_repeated_turn(ubq):
     from foldmap.style import Style
 
     fig, _ = _figure(ubq.parent / "1LMB.cif", look=Style(na_style="ribbon"))
-    (front,) = _gid(fig, "na:stem:0:front")
-    (back,) = _gid(fig, "na:stem:0:back")
-    polys = [p for p in front.get_path().to_polygons(closed_only=False) if len(p) > 2]
+    fronts = _gid(fig, "na:stem:0:front")
+    backs = _gid(fig, "na:stem:0:back")
+    assert len(fronts) == 2 and len(backs) == 2  # per-chain distinct DNA colours
+    polys = [p for f in fronts for p in f.get_path().to_polygons(closed_only=False) if len(p) > 2]
     assert len(polys) >= 4  # two backbones, ~2 turns for 20 bp, each turn its own pair of front faces
     sizes = {len(p) for p in polys}
     assert len(sizes) <= 3  # tiles of one fragment (full turns, plus clipped end pieces)

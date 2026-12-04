@@ -132,3 +132,49 @@ def test_app_focus_supports_protomer():
     assert app_controls.FOCUS["protomer"] == "one subunit"
     assert app_edits._focus_parts("protomer") == ("protomer", [])
     assert app_edits._focus_text("protomer", []) == "protomer"
+
+
+@pytest.mark.parametrize("color_by", ["sequence", "bfactor", "plddt", "sstype", "shade"])
+@pytest.mark.parametrize("na_style", ["ladder", "bases", "beads"])
+def test_na_color_by_sequence_and_features_colours_nucleotides(color_by, na_style):
+    """color_by (sequence, bfactor, plddt, sstype, shade) colours nucleic-acid stems, loops, and beads."""
+    from matplotlib.colors import to_hex
+
+    d = draw_spec(figure_spec(DATA / "na/1EHZ.cif.gz", style=[f"color_by={color_by}", f"na_style={na_style}"]))
+    ax = d.figure.axes[0]
+    if na_style == "beads":
+        cols = {to_hex(p.get_facecolor()) for p in ax.patches if (p.get_gid() or "").startswith("na:bead:")}
+    else:
+        cols = {
+            to_hex(c)
+            for col in ax.collections
+            if (col.get_gid() or "").startswith(("na:stem:", "na:run:"))
+            for c in col.get_colors()
+        }
+    assert len(cols) >= 2, (color_by, na_style, cols)
+    assert figcheck.text_collisions(d) == []
+    if color_by == "sequence":
+        assert any("5′ → 3′" in t.get_text() for t in ax.texts)
+
+
+def test_parent_base_handles_modified_pyrimidine_with_sidechain_n9():
+    """A C5-modified thymidine with an N9 atom on its sidechain (>1.7 Å from C1') still resolves to 'T'."""
+    import gemmi
+
+    from foldmap.nucleic import parent_base
+
+    res = gemmi.Residue()
+    res.name = "UNK"
+    for name, xyz in (
+        ("C1'", (0.0, 0.0, 0.0)),
+        ("N1", (1.48, 0.0, 0.0)),
+        ("N3", (3.5, 1.0, 0.0)),
+        ("O4", (4.5, 2.0, 0.0)),
+        ("C7", (4.0, -1.0, 0.0)),
+        ("N9", (9.9, 0.0, 0.0)),  # far sidechain atom, not glycosidic
+    ):
+        a = gemmi.Atom()
+        a.name = name
+        a.pos = gemmi.Position(*xyz)
+        res.add_atom(a)
+    assert parent_base(res) == "T"

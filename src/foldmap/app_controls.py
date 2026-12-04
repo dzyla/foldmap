@@ -234,11 +234,11 @@ def nucleic_block(st, ss: MutableMapping) -> None:
     segmented(
         st,
         "Backbone",
-        ("modality", "chain", "ink", "colour"),
+        ("chain", "modality", "ink", "colour"),
         part(ss, "na_backbone__mode", "na_backbone"),
-        help="modality: DNA and RNA colours · chain: each strand's chain colour · ink · colour: one colour",
+        help="chain: each strand's own colour · modality: DNA and RNA colours · ink · colour: one colour",
     )
-    mode = ss.get("na_backbone__mode", "modality")
+    mode = ss.get("na_backbone__mode", "chain")
     with st.container(horizontal=True, vertical_alignment="bottom", key="na_colours"):  # beside the base letters
         st.toggle("Base letters", **setting(ss, "nucleotide_labels"))
         if mode == "modality":

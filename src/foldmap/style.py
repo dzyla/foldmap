@@ -78,7 +78,7 @@ LAYOUT_KEYS = (
     "element_widths",
     "na_bend",
 )  # these move elements
-NA_BACKBONES = ("modality", "chain", "ink")
+NA_BACKBONES = ("chain", "modality", "ink")
 MODALITIES = ("protein", "dna", "rna")
 
 
@@ -231,7 +231,7 @@ class Style:
     ink: str = "#000000"  # text and plain loops
     uniprot_sites: str = "auto"  # with --uniprot: auto (active + binding sites), all, none, or types "active,modified"
     ligands: str = "auto"  # bound ligands/metal ions: auto (skip buffer additives), all, none, or codes "HEM,ZN"
-    na_backbone: str = "modality"  # DNA/RNA backbones: modality (dna_color / rna_color), chain (one colour per chain),
+    na_backbone: str = "chain"  # DNA/RNA backbones: chain (one colour per chain), modality (dna_color / rna_color),
     # ink (as loops) or one colour (#rrggbb or a name) for all nucleic acid
     dna_color: str = "#8c564b"  # DNA backbone with na_backbone=modality
     rna_color: str = "#6a3d9a"  # RNA backbone with na_backbone=modality
@@ -309,6 +309,7 @@ THEMES = {
         fill="pale",
         helix_shading="none",
         na_style="block",
+        na_backbone="modality",
         dna_color="#4d4d4d",
         rna_color="#808080",
         hbond_color="#b3b3b3",

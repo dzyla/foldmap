@@ -488,9 +488,9 @@
   },
   "legend-chain-label:4": {
    "bbox": [
-    112.1,
+    104.0,
     402.5,
-    112.1,
+    104.0,
     402.5
    ],
    "colours": [],
@@ -513,9 +513,9 @@
   },
   "legend-chain:4": {
    "bbox": [
-    93.8,
+    85.6,
     394.1,
-    106.7,
+    98.6,
     407.1
    ],
    "colours": [
@@ -526,14 +526,27 @@
   },
   "legend-na": {
    "bbox": [
-    166.0,
+    149.6,
     400.6,
-    178.9,
+    162.5,
     400.6
    ],
    "colours": [
     "fill:none",
-    "stroke:#8c564b"
+    "stroke:#b2182b"
+   ],
+   "text": []
+  },
+  "legend-na#2": {
+   "bbox": [
+    213.6,
+    400.6,
+    226.5,
+    400.6
+   ],
+   "colours": [
+    "fill:none",
+    "stroke:#4d6b1f"
    ],
    "text": []
   },
@@ -1462,7 +1475,7 @@
    ],
    "colours": [
     "fill:none",
-    "stroke:#8c564b"
+    "stroke:#b2182b"
    ],
    "text": []
   },
@@ -1475,7 +1488,7 @@
    ],
    "colours": [
     "fill:none",
-    "stroke:#8c564b"
+    "stroke:#4d6b1f"
    ],
    "text": []
   },
@@ -1484,11 +1497,24 @@
     68.8,
     49.3,
     367.2,
+    49.3
+   ],
+   "colours": [
+    "fill:none",
+    "stroke:#4d6b1f"
+   ],
+   "text": []
+  },
+  "na:stem:0:rails:2": {
+   "bbox": [
+    68.8,
+    122.8,
+    367.2,
     122.8
    ],
    "colours": [
     "fill:none",
-    "stroke:#8c564b"
+    "stroke:#b2182b"
    ],
    "text": []
   },
@@ -1846,6 +1872,6 @@
  ],
  "unnamed": {
   "patch": 1,
-  "text": 1
+  "text": 2
  }
 }
