@@ -59,7 +59,8 @@ def parent_base(res) -> str | None:
     if code in ("A", "C", "G", "U", "T", "I"):
         return code
     names = {a.name for a in res}
-    if "N9" in names:  # a purine
+    anchor = _base_atom(res)
+    if anchor.name == "N9" if anchor is not None else "N9" in names:  # a purine (not a pyrimidine with sidechain N9)
         return "G" if "O6" in names else "A" if "N6" in names else None
     if "N4" in names:
         return "C"

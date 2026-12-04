@@ -623,7 +623,7 @@ def make_layout(
     if focus_chains and nucleic is not None and nucleic.strands:  # one subunit: the nucleic acid it holds
         nucleic = nucleic_touching(nucleic, focus_chains)
     na_cropped, na_read = False, nucleic.size if nucleic is not None else 0
-    if nucleic is not None and nucleic.strands:  # after focus: auto crops to the stems the subunit touches
+    if nucleic is not None and nucleic.strands and (len(bb) or (look or Style()).na_extent != "contacts"):
         nucleic, na_cropped = _na_extent(nucleic, (look or Style()).na_extent)
     partial, context, unjoined = set(), None, set()
     whole, primes, relabel = sses, {}, {}  # every element read; labels shared by copies and primes of lent elements

@@ -694,8 +694,10 @@ def _ties(layout: Layout, paths: list[NAPath], loops=()) -> list[NATie]:
         pa, pb = where[ka], where[kb]
         tie = NATie(ka, kb, [tuple(map(float, pa)), tuple(map(float, pb))])
         long = math.dist(pa, pb) > _TIE_SHORT * width
-        hit = any(crosses_body(pa, pb, e) for e in bodies) or any(
-            _seg_dist(xy, pa, pb) < gh / 2 for key, xy in letters.items() if key not in (ka, kb)
+        hit = (
+            any(crosses_body(pa, pb, e) for e in bodies)
+            or any(_seg_dist(xy, pa, pb) < gh / 2 for key, xy in letters.items() if key not in (ka, kb))
+            or any(clip_len(pa, pb, o) > 0 for o in boxes)
         )
         if long or hit:
             tie.label = _tie_name(sum(1 for t in out if t.label))

@@ -119,9 +119,19 @@ def test_rna_example_and_stems_styles_render_in_app():
     help_text = at.segmented_control(key="na_style").help
     for style in CHOICES["na_style"]:
         assert style in help_text
+    # RNA-only hides the protein-contacts crop option (and never locks out the DNA and RNA block)
+    assert "contacts" not in at.segmented_control(key="na_extent").options
+    assert "check_contacts" not in widget_keys(at.sidebar, skip=())
     for style in ("bases", "beads"):
         at.segmented_control(key="na_style").set_value(style).run()
         assert not at.exception and not at.error and "<svg" in svg_of(at)
+    # Even if a layout/session sets na_extent="contacts" on RNA-only, the figure stays drawn and switching back works
+    at.session_state["na_extent"] = "contacts"
+    at.run()
+    assert not at.exception and "<svg" in svg_of(at)
+    assert "na_extent" in widget_keys(at.sidebar, skip=())
+    at.segmented_control(key="na_extent").set_value("all").run()
+    assert not at.exception and at.session_state["na_extent"] == "all"
 
 
 def test_backbone_colour_and_hbonds_reach_the_figure():

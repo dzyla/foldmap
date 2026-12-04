@@ -107,7 +107,7 @@ def show_section(st, ss: MutableMapping) -> None:
     """Show: optional features (bridges, sugars, panels, ligands, the membrane), hydrogen bonds, per-chain backbone
     colours (protein loops too, so always shown) and, with nucleic acid in the structure, how DNA and RNA are drawn
     and the contacts check."""
-    with st.expander("Show", key="sec_show"):
+    with st.expander("Show", key="sec_show", expanded=bool(ss.get("na_chains") and not ss.get("protein_chains"))):
         with st.container(horizontal=True, gap="xsmall", key="show_toggles"):
             st.toggle("Disulfides", **setting(ss, "disulfides"))
             st.toggle("Glycans", **setting(ss, "glycans"))
@@ -147,7 +147,7 @@ def show_section(st, ss: MutableMapping) -> None:
             help="KEY=COLOUR, KEY a chain id or protein / dna / rna: its loops (or DNA/RNA backbone) in that colour",
             **setting(ss, "backbone_colors"),
         )
-        if ss.get("na_chains"):
+        if ss.get("na_chains") or ss.get("na_extent") == "contacts":
             nucleic_block(st, ss)
 
 
@@ -219,10 +219,15 @@ def nucleic_block(st, ss: MutableMapping) -> None:
             help="pieces: straight pieces joined where the axis turns · curved: one ladder along a curve, the protein "
             "laid out round it",
         )
+    extents = [
+        o
+        for o in CHOICES["na_extent"]
+        if o != "contacts" or ss.get("protein_chains") or ss.get("na_extent") == "contacts"
+    ]
     segmented(
         st,
         "Shown",
-        CHOICES["na_extent"],
+        extents,
         setting(ss, "na_extent"),
         help="auto: everything up to 300 nt, else the stems the protein touches",
     )
@@ -249,7 +254,8 @@ def nucleic_block(st, ss: MutableMapping) -> None:
         help="the DNA/RNA backbone's line weight (1 = as before); texts keep off a thicker strand",
         **setting(ss, "na_line"),
     )
-    st.toggle("Check contacts against the coordinates", **setting(ss, "check_contacts"))
+    if ss.get("protein_chains") or ss.get("check_contacts"):
+        st.toggle("Check contacts against the coordinates", **setting(ss, "check_contacts"))
 
 
 def capped(option, most: int = 24) -> str:
