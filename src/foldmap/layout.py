@@ -3216,7 +3216,8 @@ def _symmetry_ties(
         it.offsets = kept[1]
 
     def wrong(it: _Item) -> set:
-        return set() if paired is None else _drawn_wrong(it, paired, partner)
+        out = _body_overlaps(it)
+        return out if paired is None else out | _drawn_wrong(it, paired, partner)
 
     def worse(it: _Item, before: set, mate: _Item, taken: dict[str, str]) -> bool:
         """Does the take draw anything against the pairing that the copy's own drawing did not? An accessory the
@@ -3647,6 +3648,26 @@ def _drawn_wrong(it: _Item, pairs: set, partner: dict[str, str]) -> set:
         counted = any(_TOUCH < abs(x - xa) <= max(w, wa) + _TOUCH and meet(sa, sp) for x, sp, w in at)  # _unshown
         if not level and at:
             out.add(("away" if counted else "named", a, partner[a]))
+    return out
+
+
+def _body_overlaps(it: _Item) -> set:
+    """Pairs of an item's placed elements whose body boxes overlap (by more than _TOUCH both ways, as
+    figcheck.element_overlaps), ignoring a helix lying over a sheet with that sheet's strands: a symmetry take must
+    not leave elements overlapping (6BFT, 5H7X)."""
+    boxes = []
+    for m, (ox, oy) in zip(it.members, it.offsets):
+        if not isinstance(m, Placed):
+            continue
+        x0, y0, x1, y1 = m.rect
+        boxes.append((m.sse.id, m.sse.kind, m.over, (x0 - m.cx + ox, y0 - m.cy + oy, x1 - m.cx + ox, y1 - m.cy + oy)))
+    out = set()
+    for i, (ia, ka, oa, (ax0, ay0, ax1, ay1)) in enumerate(boxes):
+        for ib, kb, ob, (bx0, by0, bx1, by1) in boxes[i + 1 :]:
+            if (oa and kb == "E") or (ob and ka == "E"):
+                continue
+            if min(ax1, bx1) - max(ax0, bx0) > _TOUCH and min(ay1, by1) - max(ay0, by0) > _TOUCH:
+                out.add(("overlap", min(ia, ib), max(ia, ib)))
     return out
 
 

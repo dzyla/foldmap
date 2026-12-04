@@ -277,3 +277,119 @@ def test_letters_off_lines_moves_base_letter_struck_by_tie_tick():
     moved = _letters_off_lines(lay, tick, lay.na_paths)
     assert key in moved
     assert lay.na_letters[key] != (x, y)
+
+
+def test_symmetry_ties_rejects_partial_take_that_overlaps_unmatched_strand():
+    """A partial symmetry take whose mean step lands an unmatched strand on a shared strand is undone (6BFT)."""
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from foldmap.layout import PITCH, Placed, _body_overlaps, _Item, _symmetry_ties
+
+    def _sse(chain: str, lo: int, hi: int, kind: str = "E"):
+        return SimpleNamespace(
+            id=f"{chain}:{lo}-{hi}",
+            chain=chain,
+            kind=kind,
+            first=SimpleNamespace(seq=lo),
+            last=SimpleNamespace(seq=hi),
+        )
+
+    # Mate (protomer 0, chain G): 3 strands side-by-side at x = -1.1, 0.0, +1.1.
+    mate = _Item(
+        members=[
+            Placed(_sse("G", 88, 106), 0.0, 0.0, 12.0, -np.pi / 2, PITCH),
+            Placed(_sse("G", 66, 84), 0.0, 0.0, 12.0, np.pi / 2, PITCH),
+            Placed(_sse("G", 46, 48), 0.0, 0.0, 1.0, -np.pi / 2, PITCH),
+        ],
+        offsets=[(-PITCH, 0.0), (0.0, 0.0), (PITCH, 0.0)],
+        cx=0.0,
+        cy=0.0,
+        home=(0.0, 0.0),
+        order=0,
+        chain="G",
+    )
+    # Copy (protomer 1, chains C & H): C:46-48 stacked at (-0.55, 8.9), unmatched H:102-103 beside C:88-106.
+    copy = _Item(
+        members=[
+            Placed(_sse("H", 102, 103), 0.0, 0.0, 1.0, -np.pi / 2, PITCH),
+            Placed(_sse("C", 88, 106), 0.0, 0.0, 12.0, -np.pi / 2, PITCH),
+            Placed(_sse("C", 66, 84), 0.0, 0.0, 12.0, np.pi / 2, PITCH),
+            Placed(_sse("C", 46, 48), 0.0, 0.0, 1.0, -np.pi / 2, PITCH),
+        ],
+        offsets=[(-1.5 * PITCH, 0.0), (-0.5 * PITCH, 0.0), (0.5 * PITCH, 0.0), (-0.5 * PITCH, 8.9)],
+        cx=10.0,
+        cy=0.0,
+        home=(10.0, 0.0),
+        order=1,
+        chain="C",
+    )
+    frame = SimpleNamespace(
+        sector={"G": 0, "A": 0, "C": 1, "H": 1},
+        classes={"G": "G", "C": "G", "A": "A", "H": "A"},
+        mirror_x=None,
+        rise=0.0,
+    )
+    own: set[int] = set()
+    ties = _symmetry_ties([mate, copy], frame, mirror=False, own=own)
+    assert ties == {1: (0, 1)}
+    assert id(copy) in own
+    assert _body_overlaps(copy) == set()
+
+
+def test_symmetry_ties_rejects_partial_take_that_rotates_helix_onto_strand():
+    """A partial take from a lone horizontal mate helix must not rotate a βα-row helix across its strand (5H7X)."""
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from foldmap.layout import _GLYPH_K, PITCH, Placed, _body_overlaps, _Item, _symmetry_ties
+
+    def _sse(chain: str, lo: int, hi: int, kind: str):
+        return SimpleNamespace(
+            id=f"{chain}:{lo}-{hi}",
+            chain=chain,
+            kind=kind,
+            first=SimpleNamespace(seq=lo),
+            last=SimpleNamespace(seq=hi),
+        )
+
+    mate = _Item(
+        members=[Placed(_sse("A", 94, 110, "H"), 0.0, 0.0, 5.5, -np.pi, 1.0)],
+        offsets=[(0.0, 0.0)],
+        cx=0.0,
+        cy=0.0,
+        home=(0.0, 0.0),
+        order=0,
+        chain="A",
+    )
+    copy = _Item(
+        members=[
+            Placed(_sse("B", 86, 90, "E"), 0.0, 0.0, 2.5, np.pi / 2, PITCH),
+            Placed(_sse("B", 94, 110, "H"), 0.0, 0.0, 5.5, 3 * np.pi / 2, 1.0),
+            Placed(_sse("B", 116, 119, "E"), 0.0, 0.0, 2.3, np.pi / 2, PITCH),
+        ],
+        offsets=[(2.2, 0.0), (0.0, 0.0), (-1.35, 0.0)],
+        cx=10.0,
+        cy=0.0,
+        home=(10.0, 0.0),
+        order=1,
+        chain="B",
+    )
+    frame = SimpleNamespace(
+        sector={"A": 0, "B": 1},
+        classes={"A": "A", "B": "A"},
+        mirror_x=None,
+        rise=0.0,
+    )
+    own: set[int] = set()
+    tok = _GLYPH_K.set(1.8)
+    try:
+        ties = _symmetry_ties([mate, copy], frame, mirror=False, own=own)
+    finally:
+        _GLYPH_K.reset(tok)
+    assert ties == {1: (0, 1)}
+    assert id(copy) in own
+    assert _body_overlaps(copy) == set()
+    assert abs(np.sin(copy.members[1].angle)) > 0.9  # helix stays upright in its βα row
