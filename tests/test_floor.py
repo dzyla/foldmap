@@ -93,33 +93,32 @@ def test_the_options_in_each_interfaces_words():
         reasons, offered, "mcp"
     )
     app = floor.note(reasons, offered, "app")
-    assert "protomer" not in app  # the app has no control for it
+    assert "Chains & assembly, Large assemblies: one subunit (one subunit in full)" in app
     assert "Chains & assembly, Large assemblies: these chains in full, 2M" in app
     assert floor.note([], offered) == "" and floor.note(reasons, []).endswith("pt)")
 
 
 def test_each_surface_names_only_the_options_it_has():
-    """Plan 29 Task 5 (ruling P29-7 b): the note never tells a user to do what their surface cannot. Every option
-    suggestions() offers is named by the command line and the MCP tool; the app names the two it has controls for
-    (Chains & assembly: Large assemblies' "these chains in full", Chains) and drops one subunit, which it has no
-    control for, so a note offering only that offers nothing in the app."""
+    """The note never tells a user to do what their surface cannot. Every option suggestions() offers is named by the
+    command line, MCP tool, and the app (Chains & assembly: Large assemblies' one subunit / these chains in full, and
+    Chains)."""
     one = {"focus": "protomer"}
     for options in (one, {"focus": "A"}, {"chains": "A"}):
-        assert floor._phrase(options, "cli") and floor._phrase(options, "mcp")
-    assert floor._phrase(one, "app") is None and floor.ways([{"options": one, "what": "x"}], "app") == ""
+        assert floor._phrase(options, "cli") and floor._phrase(options, "mcp") and floor._phrase(options, "app")
+    assert floor._phrase(one, "app") == "Chains & assembly, Large assemblies: one subunit"
     assert floor._phrase({"focus": "A"}, "app") == "Chains & assembly, Large assemblies: these chains in full, A"
     assert floor._phrase({"chains": "A"}, "app") == "Chains & assembly, Chains: A"
 
 
 def test_the_apps_words_are_its_controls():
-    """The app's words (floor._SAID) are the controls app_controls.chains_section draws: Large assemblies offers
-    auto, none and "these chains in full", no subunit."""
+    """The app's words (floor._SAID) match the controls app_controls.chains_section draws."""
     pytest.importorskip("streamlit")  # the app extra: absent in the sdist and minimum-deps jobs
     import inspect
 
     from foldmap import app_controls
 
-    assert "protomer" not in app_controls.FOCUS and "protomer" not in app_controls.FOCUS.values()
+    assert app_controls.FOCUS["protomer"] == "one subunit"
+    assert floor._SAID["app"]["focus:protomer"].endswith(f"Large assemblies: {app_controls.FOCUS['protomer']}")
     assert floor._SAID["app"]["focus"].endswith(f"Large assemblies: {app_controls.FOCUS['chains']}, {{v}}")
     source = inspect.getsource(app_controls.chains_section)
     assert '"Chains & assembly"' in source and '"Large assemblies"' in source and 'heading(st, "Chains"' in source

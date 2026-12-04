@@ -384,9 +384,22 @@ def _compound(polys: list[np.ndarray], closed: bool = True) -> Path:
     return Path(verts, codes)
 
 
+_BASE_COLORS = {  # muted, colourblind-friendly base palette for na_style=bases and beads
+    "A": "#E07A5F",
+    "G": "#2A9D8F",
+    "C": "#E9B44C",
+    "U": "#3D85C6",
+    "T": "#3D85C6",
+    "I": "#8E7DBE",
+    "N": "#9AA3AD",
+}
+_PURINES = frozenset({"A", "G", "I"})
+_BEAD_R = _DNA_TUBE * 1.05  # nucleotide badge radius for na_style=beads (matches contact bead scale)
+
+
 def _na_style(layout: Layout, look: Style) -> str:
-    """The stem style drawn: a large nucleic acid cropped by na_extent auto goes from ladder to block."""
-    return "block" if look.na_style == "ladder" and layout.na_cropped else look.na_style
+    """The stem style drawn: a large nucleic acid cropped by na_extent auto goes from ladder/bases/beads to block."""
+    return "block" if look.na_style in ("ladder", "bases", "beads") and layout.na_cropped else look.na_style
 
 
 class _NAInk(NamedTuple):
@@ -406,6 +419,7 @@ class _NAInk(NamedTuple):
     em: float  # page units of one em of the text (font / points per page unit)
     wide: float  # the backbone's weight (Layout.na_line): rails, runs, ribbon tubes and block edges
     chain_wide: dict = {}  # chain -> its weight's factor set by hand (Layout.na_widths; elstyle)
+    bases: list = []  # per strand, parent base letters
 
     def colour(self, strand: int) -> str:
         """The backbone colour of a strand: stem rails, ribbons, blocks, paths, hairpins, ties."""
@@ -414,6 +428,14 @@ class _NAInk(NamedTuple):
     def weight(self, strand: int) -> float:
         """The backbone weight of a strand: `wide`, times its chain's factor set by hand."""
         return self.wide * self.chain_wide.get(self.chains[strand], 1.0)
+
+    def base(self, key: tuple[int, int]) -> str:
+        """Parent base letter (A, G, C, U, T, I or N) for nucleotide `(strand, index)`."""
+        s, i = key
+        if s < len(self.bases) and i < len(self.bases[s]):
+            b = self.bases[s][i]
+            return b if b in _BASE_COLORS else "N"
+        return "N"
 
 
 _upright = upright_deg
@@ -435,8 +457,85 @@ def _rung_lines(ink: _NAInk, k: int, d: PlacedStem, inset: float = 0.0) -> None:
         line.set_gid(f"na:stem:{k}:rung")
 
 
-def _ladder(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> None:
-    """Two rails (a bulged nucleotide pushed out a little) and a rung per pair; letters outside the rails."""
+def _base_rungs(ink: _NAInk, g: str, pairs, point_of) -> None:
+    """Coloured half-rungs per base pair (purines longer than pyrimidines) with a central wobble dot for G·U."""
+    for pair in pairs:
+        a, i, b, j = pair
+        p, q = point_of((a, i)), point_of((b, j))
+        v = q - p
+        dist = float(np.hypot(*v))
+        if dist < 1e-9:
+            continue
+        u = v / dist
+        ba, bb = ink.base((a, i)), ink.base((b, j))
+        a_pur, b_pur = ba in _PURINES, bb in _PURINES
+        frac = 0.54 if (a_pur and not b_pur) else (0.46 if (b_pur and not a_pur) else 0.5)
+        gap = min(0.1, dist * 0.12)
+        p_end, q_end = p + u * (dist * frac - gap), p + u * (dist * frac + gap)
+        for seg, base in (((p, p_end), ba), ((q, q_end), bb)):
+            (line,) = ink.ax.plot(
+                *np.c_[seg[0], seg[1]],
+                color=_BASE_COLORS[base],
+                lw=ink.lw * 3.0,
+                solid_capstyle="butt",
+                zorder=Z["na-rung"],
+            )
+            line.set_gid(f"{g}:rung")
+        if pair in ink.gu:
+            dot = Circle(
+                p + u * (dist * frac),
+                _DNA_TUBE * 0.4,
+                fc=ink.front,
+                ec=_BACKGROUND.get(),
+                lw=ink.lw * 0.4,
+                zorder=Z["na-rung"] + 0.1,
+            )
+            dot.set_gid(f"{g}:rung")
+            ink.ax.add_patch(dot)
+
+
+def _bead_rungs(ink: _NAInk, g: str, pairs, point_of) -> None:
+    """Pair symbols between nucleotide beads: double line for G-C, single line for A-U/T, dot for G·U wobble."""
+    inset = _BEAD_R + 0.06
+    for pair in pairs:
+        a, i, b, j = pair
+        p, q = point_of((a, i)), point_of((b, j))
+        v = q - p
+        dist = float(np.hypot(*v))
+        if dist < 1e-9:
+            continue
+        u = v / dist
+        if pair in ink.gu:
+            dot = Circle((p + q) / 2, _DNA_TUBE * 0.4, fc=ink.front, ec="none", zorder=Z["na-rung"])
+            dot.set_gid(f"{g}:rung")
+            ink.ax.add_patch(dot)
+            continue
+        p1, q1 = p + u * inset, q - u * inset
+        if float(np.dot(q1 - p1, u)) <= 0:
+            p1, q1 = p, q
+        if {ink.base((a, i)), ink.base((b, j))} == {"G", "C"}:
+            perp = np.array([-u[1], u[0]]) * 0.05
+            for sgn in (-1.0, 1.0):
+                (line,) = ink.ax.plot(
+                    *np.c_[p1 + perp * sgn, q1 + perp * sgn],
+                    color=ink.rung,
+                    lw=ink.lw * 0.9,
+                    solid_capstyle="round",
+                    zorder=Z["na-rung"],
+                )
+                line.set_gid(f"{g}:rung")
+        else:
+            (line,) = ink.ax.plot(
+                *np.c_[p1, q1],
+                color=ink.rung,
+                lw=ink.lw * 1.2,
+                solid_capstyle="round",
+                zorder=Z["na-rung"],
+            )
+            line.set_gid(f"{g}:rung")
+
+
+def _stem_rails(ink: _NAInk, k: int, d: PlacedStem, lw_scale: float = 2.2) -> None:
     rails: dict[tuple, list] = {}  # (backbone colour, weight) -> its rails (one unless a duplex mixes chains)
     for sign in (1, -1):
         keys = sorted((key for key in d.axial if d.side[key] == sign), key=lambda key: d.axial[key])
@@ -450,16 +549,37 @@ def _ladder(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> N
             _compound([r for r in parts if len(r) > 1], closed=False),
             fc="none",
             ec=colour,
-            lw=ink.lw * 2.2 * weight,
+            lw=ink.lw * lw_scale * weight,
             capstyle="round",
             joinstyle="round",
             zorder=Z["na-front"],
         )
         rail.set_gid(f"na:stem:{k}:rails" if n == 0 else f"na:stem:{k}:rails:{n + 1}")
         ink.ax.add_patch(rail)
+
+
+def _ladder(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> None:
+    """Two rails (a bulged nucleotide pushed out a little) and a rung per pair; letters outside the rails."""
+    _stem_rails(ink, k, d)
     _rung_lines(ink, k, d)
     for key in d.axial:
         letters[key] = (d.point(key, NT_ROW), _upright(d.angle))
+
+
+def _bases(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> None:
+    """Chain-coloured rails with base-coloured half-rungs (purines longer than pyrimidines) and letters outside."""
+    _stem_rails(ink, k, d)
+    _base_rungs(ink, f"na:stem:{k}", d.pairs, d.point)
+    for key in d.axial:
+        letters[key] = (d.point(key, NT_ROW), _upright(d.angle))
+
+
+def _beads(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> None:
+    """VARNA/R2DT style: chain-coloured backbone, G≡C/A=U/G·U pair symbols, and filled nucleotide badges."""
+    _stem_rails(ink, k, d, lw_scale=1.5)
+    _bead_rungs(ink, f"na:stem:{k}", d.pairs, d.point)
+    for key in d.axial:
+        letters[key] = (d.point(key, 0.3 if key in d.bulges else 0.0), _upright(d.angle))
 
 
 def _draw_stem_label(ink: _NAInk, k: int, d: PlacedStem) -> None:
@@ -595,7 +715,14 @@ def _letters(ink: _NAInk, k: int, d: PlacedStem, where: dict, letters: dict) -> 
         letters[key] = (d.point(key), _upright(d.angle))
 
 
-_STEM_STYLES = {"ladder": _ladder, "ribbon": _ribbon, "block": _block, "letters": _letters}  # na_style -> drawing
+_STEM_STYLES = {
+    "ladder": _ladder,
+    "bases": _bases,
+    "beads": _beads,
+    "ribbon": _ribbon,
+    "block": _block,
+    "letters": _letters,
+}  # na_style -> drawing
 
 
 # A bent duplex drawn as one curve (Style.na_bend curved, na_curve.NACurve): each style as on a straight stem, along
@@ -647,6 +774,20 @@ def _curve_ladder(ink: _NAInk, g: str, c, letters: dict) -> None:
     _curve_rungs(ink, g, c)
     for key in c.at:
         letters[key] = (c.point(key, NT_ROW), _upright(c.angle(key)))
+
+
+def _curve_bases(ink: _NAInk, g: str, c, letters: dict) -> None:
+    _curve_rails(ink, g, c)
+    _base_rungs(ink, g, c.pairs, c.point)
+    for key in c.at:
+        letters[key] = (c.point(key, NT_ROW), _upright(c.angle(key)))
+
+
+def _curve_beads(ink: _NAInk, g: str, c, letters: dict) -> None:
+    _curve_rails(ink, g, c)
+    _bead_rungs(ink, g, c.pairs, c.point)
+    for key in c.at:
+        letters[key] = (c.point(key), _upright(c.angle(key)))
 
 
 def _curve_letters(ink: _NAInk, g: str, c, letters: dict) -> None:
@@ -789,7 +930,14 @@ def _draw_curve_label(ink: _NAInk, g: str, c) -> None:
     t.set_gid(f"{g}:label")
 
 
-_CURVE_STYLES = {"ladder": _curve_ladder, "ribbon": _curve_ribbon, "block": _curve_block, "letters": _curve_letters}
+_CURVE_STYLES = {
+    "ladder": _curve_ladder,
+    "bases": _curve_bases,
+    "beads": _curve_beads,
+    "ribbon": _curve_ribbon,
+    "block": _curve_block,
+    "letters": _curve_letters,
+}
 
 
 def _draw_strands(ink: _NAInk, layout: Layout, style: str, where: dict, letters: dict) -> None:
@@ -815,7 +963,7 @@ def _draw_strands(ink: _NAInk, layout: Layout, style: str, where: dict, letters:
             t.set_gid(f"na:gap:{n}")
         for i, xy in zip(path.nts, path.nt_xy):
             key = (path.strand, i)
-            letters[key] = (np.asarray(xy if style == "letters" else layout.na_letters[key]), 0.0)
+            letters[key] = (np.asarray(xy if style in ("letters", "beads") else layout.na_letters[key]), 0.0)
 
 
 _TIE_LABEL = 0.75  # a tie label's size: a base letter's (0.75 of the text size)
@@ -879,27 +1027,67 @@ def _draw_na_marks(ink: _NAInk, layout: Layout, style: str, residue_colour, pt_p
                 touched[key] = (chain, colour)
                 toucher[key] = r
     marks: dict[str, list] = {}  # chain -> [(nucleotide, toucher, colour)] as marked, for nacheck and the hover
+    if style == "bases":  # small base-coloured ticks along unpaired runs (stems already show coloured half-rungs)
+        paired_keys = {key for d in layout.stems for key in d.axial} | {key for c in layout.na_curves for key in c.at}
+        for key, xy in sorted(where.items()):
+            if key not in paired_keys and key not in touched:
+                dot = Circle(
+                    xy,
+                    _DNA_TUBE * 0.55,
+                    fc=_BASE_COLORS[ink.base(key)],
+                    ec=_BACKGROUND.get(),
+                    lw=ink.lw * 0.4,
+                    zorder=Z["na-front"] + 0.05,
+                )
+                ink.ax.add_patch(dot)
+    bead_fill: dict[tuple[int, int], str] = {}
+    if style == "beads":  # VARNA/R2DT circular badges per nucleotide; rim in chain colour or contacting protein chain
+        dark_bg = _luminance(_BACKGROUND.get()) < 0.5
+        for key, xy in sorted(where.items()):
+            hit = touched.get(key)
+            lab = na.strands[key[0]].labels[key[1]]
+            base_col = _BASE_COLORS[ink.base(key)]
+            fc = darken(base_col, 0.35) if dark_bg else tint(base_col, 0.35)
+            bead_fill[key] = fc
+            ec = hit[1] if hit else ink.colour(key[0])
+            circ = Circle(xy, _BEAD_R, fc=fc, ec=ec, lw=ink.lw * (1.8 if hit else 0.9), zorder=Z["na-front"] + 0.1)
+            circ.set_gid(f"na:bead:{lab.chain}:{lab.tag}")
+            ink.ax.add_patch(circ)
     if look.nucleotide_labels and style != "block":
         for key, (xy, rot) in sorted(letters.items()):
             hit = touched.get(key)
             lab = na.strands[key[0]].labels[key[1]]
-            if hit and style == "letters":  # the bold coloured letter is the mark
+            if hit and style in ("letters", "beads"):  # the bold coloured letter / ringed bead is the mark
                 marks.setdefault(hit[0], []).append((key, toucher[key], hit[1]))
             base = na.strands[key[0]].bases[key[1]]
-            t = ink.ax.text(
-                *text_anchor(base, bool(hit), xy, ink.em * 0.75, rot),  # centred on xy, as the layout measures it
-                base,
-                ha="left",
-                va="baseline",
-                rotation=rot,
-                rotation_mode="anchor",
-                fontsize=ink.font * 0.75,
-                fontweight="bold" if hit else "normal",
-                color=hit[1] if hit else ink.colour(key[0]) if style == "letters" else ink.front,
-                zorder=Z["label"],
-            )
+            if style == "beads":
+                fc = bead_fill.get(key, _BASE_COLORS[ink.base(key)])
+                t = ink.ax.text(
+                    xy[0],
+                    xy[1],
+                    base,
+                    ha="center",
+                    va="center",
+                    fontsize=ink.font * 0.65,
+                    fontweight="bold",
+                    color=text_color_on(fc),
+                    zorder=Z["label"],
+                )
+            else:
+                t = ink.ax.text(
+                    *text_anchor(base, bool(hit), xy, ink.em * 0.75, rot),  # centred on xy, as the layout measures it
+                    base,
+                    ha="left",
+                    va="baseline",
+                    rotation=rot,
+                    rotation_mode="anchor",
+                    fontsize=ink.font * 0.75,
+                    fontweight="bold" if hit else "normal",
+                    color=hit[1] if hit else ink.colour(key[0]) if style == "letters" else ink.front,
+                    zorder=Z["label"],
+                )
             t.set_gid(f"na:nt:{lab.chain}:{lab.tag}")
-    if style != "letters":
+    if style not in ("letters", "beads"):
         size = (_DNA_TUBE * 1.05 * pt_per_unit) ** 2
         for chain in sorted({c for c, _ in touched.values()}):
             keys = [key for key, (c, _) in sorted(touched.items()) if c == chain and key in where]
@@ -955,6 +1143,7 @@ def _draw_nucleic(
         font / pt_per_unit,
         layout.na_line,
         dict(layout.na_widths),
+        [s.bases for s in na.strands],
     )
     style = _na_style(layout, look)
     where = nucleotide_points(layout, style)  # nucleotide -> where it is drawn (bead and hydrogen bonds go there)

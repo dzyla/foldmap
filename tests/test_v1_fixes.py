@@ -1,0 +1,134 @@
+"""Regression tests for v1.0 core quality fixes, PDB v2 RNA support, NA contact maps, and bases/beads styles."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+import gemmi
+import networkx as nx
+import numpy as np
+import pytest
+
+from foldmap import app_controls, app_edits, figcheck
+from foldmap.interactive import build_page
+from foldmap.io import load_backbone, load_nucleic
+from foldmap.layout import (
+    _EM_TUNED,
+    _NAME_PAD,
+    HELIX_W,
+    Layout,
+    Placed,
+    _Item,
+    _text_width,
+    _to_face,
+    crosses_band,
+    helix_label_pos,
+)
+from foldmap.na_ends import _trace_clear, off_unheld
+from foldmap.sheets import _other_rings
+from foldmap.spec import draw_spec, figure_spec
+from helpers import fake_sse
+
+DATA = Path(__file__).parent / "data"
+
+
+def test_long_helix_label_clears_vertical_bar():
+    """8RRX / 5LDW mechanism: 4-5 char labels (α153″, αAG3) on vertical helices sit clear of their own bar."""
+    for label in ("α153″", "αAG3", "αAM2"):
+        p = Placed(fake_sse("H", 1, 14), 0.0, 0.0, 5.0, math.pi / 2, HELIX_W, label)
+        x, y = helix_label_pos(p, 1.0)
+        hw = _text_width(label, bold=False) * _EM_TUNED / 2
+        assert y == pytest.approx(0.0)
+        assert abs(x) - hw >= HELIX_W / 2 + _NAME_PAD - 1e-9
+
+
+def test_straddling_trace_segment_shifts_both_endpoints_clear():
+    """13FZ domains mechanism: a trace segment straddling an element tip shifts both endpoints together."""
+    h = Placed(fake_sse("H", 1, 12), -2.0, 1.5, 4.0, 0.0, HELIX_W, "α1")  # x in [-4, 0], y in [1, 2]
+    lay = Layout({h.sse.id: h}, (-5.0, -1.0, 5.0, 4.0))
+    lay.nucleic = SimpleNamespace(contacts={}, strands=[])
+    trace = np.array([[-0.5, 3.2], [-0.5, 2.2], [-0.25, 0.8], [-0.25, -0.2]])
+    assert not _trace_clear(lay, 0, trace)
+    moved = off_unheld(lay, 0, trace)
+    assert _trace_clear(lay, 0, moved)
+
+
+def test_to_face_finds_narrow_feasible_window_smaller_than_past():
+    """7ZDM mechanism: a bundle whose feasible shift window (0.034 units) is narrower than _PAST (0.1) still clears."""
+    band = (6.367, 13.267)
+    # Two helices mimicking 7ZDM's A:56-72 (inside) and m:16-34 (near mid), plus N:26-40 (at top face)
+    a = Placed(fake_sse("H", 56, 72), 0.0, 9.5276, 5.52, math.pi / 2, HELIX_W, "α1")
+    m = Placed(fake_sse("H", 16, 34), 2.0, 11.9090, 6.21, math.pi / 2, HELIX_W, "α2")
+    n = Placed(fake_sse("H", 26, 40), 4.0, 10.8520, 4.83, math.pi / 2, HELIX_W, "α3")
+    y0 = 10.0
+    it = _Item([a, m, n], [(0.0, a.cy - y0), (2.0, m.cy - y0), (4.0, n.cy - y0)], 0.0, y0, (0.0, 0.0, 0.0, 0.0), 0, "A")
+    level = {a.sse.id, m.sse.id, n.sse.id}
+    shift = _to_face(it, level, band, y0)
+    assert all(crosses_band((p.rect[1] + shift, p.rect[3] + shift), band) for p in (a, m, n))
+
+
+def test_other_rings_keeps_biconnected_ring_whole():
+    """8WLE mechanism: a part biconnected to the main ring is the rest of that same ring, not a separate barrel."""
+    g = nx.Graph()
+    # Two 6-cycles sharing 2 cross-edges (biconnected: one continuous ladder-ring)
+    for u, v in [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0)]:
+        g.add_edge(u, v, weight=10)
+    for u, v in [(6, 7), (7, 8), (8, 9), (9, 10), (10, 11), (11, 6)]:
+        g.add_edge(u, v, weight=10)
+    g.add_edge(0, 6, weight=10)
+    g.add_edge(3, 9, weight=10)
+    assert _other_rings(g, set(range(12)), list(range(6))) == []
+    # Remove one cross-edge -> single bridge (1EYG): now two distinct barrels
+    g.remove_edge(3, 9)
+    assert _other_rings(g, set(range(12)), list(range(6))) == [list(range(6, 12))]
+
+
+def test_pdb_v2_star_sugar_atoms_load_for_rna_only_pdb(tmp_path):
+    """Older PDB v2 RNA files using C1*/O3*/O1P instead of C1'/O3'/OP1 load and pair identically."""
+    st = gemmi.read_structure(str(DATA / "na" / "1EHZ.cif.gz"))
+    plain = gemmi.Structure()
+    plain.add_model(st[0])
+    v3 = tmp_path / "rna_v3.pdb"
+    v2 = tmp_path / "rna_v2.pdb"
+    plain.write_pdb(str(v3))
+    v2.write_text(v3.read_text().replace("'", "*").replace("OP1", "O1P").replace("OP2", "O2P"))
+    bb3 = load_backbone(v3)
+    na3 = load_nucleic(v3, bb3)
+    bb2 = load_backbone(v2)
+    na2 = load_nucleic(v2, bb2)
+    assert len(bb2.labels) == 0 and len(na2.strands) == len(na3.strands) == 1
+    assert len(na2.base_pairs) == len(na3.base_pairs) > 15
+
+
+def test_interactive_contact_map_supports_dna_and_rna():
+    """DNA/RNA-only pages show a C1'-C1' contact map; protein-DNA pages include both CA and C1'."""
+    rna_page = build_page(DATA / "na" / "1EHZ.cif.gz")
+    rna_data = json.loads(re.search(r'id="topo-data">(.*?)</script>', rna_page, re.S).group(1))
+    assert "C1′–C1′" in rna_page
+    assert len(rna_data["ca"]) == len(rna_data["residues"]) == 76
+    assert all(r.get("na") == 1 for r in rna_data["residues"])
+    assert any(x.get("nts") for x in rna_data["links"]["nucleics"])
+
+    dna_page = build_page(DATA / "1LMB.cif")
+    dna_data = json.loads(re.search(r'id="topo-data">(.*?)</script>', dna_page, re.S).group(1))
+    assert "CA / C1′" in dna_page
+    assert any(not r.get("na") for r in dna_data["residues"]) and any(r.get("na") == 1 for r in dna_data["residues"])
+
+
+@pytest.mark.parametrize("na_style", ["bases", "beads"])
+@pytest.mark.parametrize("fixture", ["na/1EHZ.cif.gz", "1LMB.cif", "na/1KX5.cif.gz"])
+def test_bases_and_beads_styles_draw_without_text_collisions(na_style, fixture):
+    """New bases (Option A) and beads (Option B) styles draw cleanly with per-chain colours and 0 collisions."""
+    d = draw_spec(figure_spec(DATA / fixture, style=[f"na_style={na_style}", "na_backbone=chain"]))
+    assert figcheck.text_collisions(d) == []
+
+
+def test_app_focus_supports_protomer():
+    """The app's Large assemblies control exposes 'one subunit' (protomer)."""
+    assert app_controls.FOCUS["protomer"] == "one subunit"
+    assert app_edits._focus_parts("protomer") == ("protomer", [])
+    assert app_edits._focus_text("protomer", []) == "protomer"

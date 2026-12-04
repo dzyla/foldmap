@@ -33,6 +33,9 @@ _PAIRS = {
     ("G", "U"): ((("N1", "O2"), ("O6", "N3")), 2, "GU"),
     ("G", "T"): ((("N1", "O2"), ("O6", "N3")), 2, "GU"),
 }
+# Tautomeric / shifted cis Watson-Crick G·U/G·T (8SSW: minor-groove G N2–U O2 plus central G N1–U N3/O4,
+# matching WC G·C geometry): accepted only in the in-register second pass.
+_GU_WC_CENTRE = (("N1", "N3"), ("N1", "O4"))
 _PURINE = {"A", "G", "I"}
 # Pseudouridine hangs from C5, not N1: its ring turns over, O2 takes uracil's O4 place and O4 takes O2's
 _PSEUDO = {"O2": "O4", "O4": "O2"}
@@ -147,6 +150,20 @@ def pair_nucleotides(runs: list[list]) -> list[BasePair]:
         found = [d for d in lengths if d <= HBOND_MAX]
         tight = len(found) >= need
         loose = len(lengths) >= need and lengths[need - 2] <= HBOND_MAX and lengths[need - 1] <= HBOND_STRETCH
+        shifted_held: list[float] = []
+        if not tight and not loose and kind == "GU":
+            q_o2 = _PSEUDO.get("O2", "O2") if turned else "O2"
+            p_n2, q_2 = pur[3].find_atom("N2", "*"), pyr[3].find_atom(q_o2, "*")
+            if p_n2 is not None and q_2 is not None and (d_minor := p_n2.pos.dist(q_2.pos)) <= HBOND_MAX:
+                centre = []
+                for pa, qa in _GU_WC_CENTRE:
+                    p = pur[3].find_atom(pa, "*")
+                    q = pyr[3].find_atom(_PSEUDO.get(qa, qa) if turned else qa, "*")
+                    if p is not None and q is not None and (d := p.pos.dist(q.pos)) <= HBOND_MAX:
+                        centre.append(d)
+                if centre:
+                    shifted_held = [d_minor, min(centre)]
+                    loose = True
         if not tight and not loose:  # all but one bond within HBOND_MAX, that one within HBOND_STRETCH
             continue
         for k in (x, y):
@@ -157,7 +174,7 @@ def pair_nucleotides(runs: list[list]) -> list[BasePair]:
             continue
         if not _cis(bx[4], _glycosidic(bx[3]), by[4], _glycosidic(by[3])):
             continue
-        held = found if tight else [d for d in lengths if d <= HBOND_STRETCH]
+        held = found if tight else (shifted_held if shifted_held else [d for d in lengths if d <= HBOND_STRETCH])
         score = (len(held), -float(np.mean(held)))
         for me, other in ((bx, by), (by, bx)):
             (strict if tight else stretched).append(((me[0], me[1]), (other[0], other[1]), score, kind))

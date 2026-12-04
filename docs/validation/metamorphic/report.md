@@ -1,6 +1,6 @@
 # Metamorphic tests and independent kernels
 
-Plan 28 Task 7 (rulings Q34, Q35). Written by: foldmap 0.2.0, git e1392f79daf7 (asserted by runner, dirty False), code fingerprint 7879eea05bd9301c, scripts/metamorphic_record.py sha256 bd909813405f; Python 3.13.13 on Linux-6.8.0-138-generic-x86_64-with-glibc2.35; gemmi 0.7.5, numpy 2.5.4, scipy 1.18.1, networkx 3.7, matplotlib 3.11.2, PyYAML 6.0.3
+Plan 28 Task 7 (rulings Q34, Q35). Written by: foldmap 0.2.0, git 16dd4122dee4 (asserted by runner, dirty True), code fingerprint e9bb4578cae87c66, scripts/metamorphic_record.py sha256 bd909813405f; Python 3.13.13 on Linux-6.8.0-149-generic-x86_64-with-glibc2.35; gemmi 0.7.5, numpy 2.5.4, scipy 1.18.1, networkx 3.7, matplotlib 3.11.2, PyYAML 6.0.3
 
 What tests/test_metamorphic.py, tests/test_independent_kernels.py and tests/test_deep_check.py assert, measured on committed fixtures; the findings they pin with xfail(strict). The deep-check runs below are recorded runs (they need mkdssp and RNApolis), not tests.
 
@@ -21,13 +21,13 @@ MF1, the order-reversing renaming (largest geometry gap, page units):
 | 1LMB.cif | 0.75 | True | True |
 | 1BL8.cif | 15.8 | True | True |
 
-MF2-MF4, base pairs over 19 fixtures: both 820, only foldmap 54, only the kernel 5. By why: MF2 (hbond) 44, MF3 (c1) 6, MF4 (plane) 5, glycosidic angle 1 (never alone), modified nucleotides 7 (outside the kernel's scope; not a finding).
+MF2-MF4, base pairs over 19 fixtures: both 820, only foldmap 55, only the kernel 5. By why: MF2 (hbond) 45, MF3 (c1) 7, MF4 (plane) 5, glycosidic angle 1 (never alone), modified nucleotides 7 (outside the kernel's scope; not a finding).
 
-- c1: 1AOI.cif.gz: I:11/J:282, 1AOI.cif.gz: I:28/J:265, 1HYS.cif.gz: E:867/F:887, 4LD0.cif.gz: D:12/F:22, 4YBB.cif.gz: AA:112/AA:330, 4YBB.cif.gz: AA:582/AA:760
+- c1: 1AOI.cif.gz: I:11/J:282, 1AOI.cif.gz: I:28/J:265, 1HYS.cif.gz: E:867/F:887, 4LD0.cif.gz: D:12/F:22, 4YBB.cif.gz: AA:112/AA:330, 4YBB.cif.gz: AA:582/AA:760, 4YBB.cif.gz: AA:76/AA:93
 - plane: 1IHF.cif.gz: C:-37/E:37, 4YBB.cif.gz: AA:456/AA:476, 4YBB.cif.gz: AA:457/AA:475, 4YBB.cif.gz: AA:80/AA:89, 4YBB.cif.gz: AA:82/AA:87
 - lambda: 1AOI.cif.gz: I:25/J:268
 - modified: 1EHZ.cif.gz: A:10/A:25, 1EHZ.cif.gz: A:30/A:40, 1EHZ.cif.gz: A:49/A:65, 2OEU.cif.gz: A:1/B:20, 2OEU.cif.gz: A:10/B:11, 4YBB-psi.cif.gz: DA:2590/DA:2604, 4YBB.cif.gz: AA:522/AA:527
-- hbond: 1AOI.cif.gz: I:10/J:283, 1AOI.cif.gz: I:105/J:188, 1AOI.cif.gz: I:124/J:169, 1AOI.cif.gz: I:126/J:167, 1AOI.cif.gz: I:19/J:274, 1AOI.cif.gz: I:24/J:269, 1AOI.cif.gz: I:25/J:268, 1AOI.cif.gz: I:26/J:267, 1AOI.cif.gz: I:28/J:265, 1AOI.cif.gz: I:32/J:261, 1AOI.cif.gz: I:34/J:259, 1AOI.cif.gz: I:39/J:254, 1AOI.cif.gz: I:55/J:238, 1AOI.cif.gz: I:56/J:237, 1AOI.cif.gz: I:69/J:224, 1AOI.cif.gz: I:91/J:202, 1HYS.cif.gz: E:867/F:887, 1HYS.cif.gz: E:868/F:886, 1KX5.cif.gz: I:-15/J:15, 1KX5.cif.gz: I:-19/J:19, 1KX5.cif.gz: I:-31/J:31, 1KX5.cif.gz: I:-42/J:42, 1KX5.cif.gz: I:32/J:-32, 1KX5.cif.gz: I:39/J:-39, 1KX5.cif.gz: I:40/J:-40, 1KX5.cif.gz: I:42/J:-42, 1URN.cif.gz: R:19/R:2, 3CRX.cif.gz: C:18/D:19, 3CRX.cif.gz: C:20/F:17, 3CRX.cif.gz: C:23/F:14, 3CRX.cif.gz: C:24/F:13, 3CRX.cif.gz: C:32/F:5, 3CRX.cif.gz: D:13/E:24, 3CRX.cif.gz: D:14/E:23, 3CRX.cif.gz: D:17/E:20, 3CRX.cif.gz: D:5/E:32, 4OO8.cif.gz: B:84/B:94, 4YBB.cif.gz: AA:131/AA:231, 4YBB.cif.gz: AA:449/AA:486, 4YBB.cif.gz: AA:454/AA:479, 4YBB.cif.gz: AA:459/AA:473, 4YBB.cif.gz: AA:461/AA:471, 4YBB.cif.gz: AA:582/AA:760, 4YBB.cif.gz: AA:75/AA:95
+- hbond: 1AOI.cif.gz: I:10/J:283, 1AOI.cif.gz: I:105/J:188, 1AOI.cif.gz: I:124/J:169, 1AOI.cif.gz: I:126/J:167, 1AOI.cif.gz: I:19/J:274, 1AOI.cif.gz: I:24/J:269, 1AOI.cif.gz: I:25/J:268, 1AOI.cif.gz: I:26/J:267, 1AOI.cif.gz: I:28/J:265, 1AOI.cif.gz: I:32/J:261, 1AOI.cif.gz: I:34/J:259, 1AOI.cif.gz: I:39/J:254, 1AOI.cif.gz: I:55/J:238, 1AOI.cif.gz: I:56/J:237, 1AOI.cif.gz: I:69/J:224, 1AOI.cif.gz: I:91/J:202, 1HYS.cif.gz: E:867/F:887, 1HYS.cif.gz: E:868/F:886, 1KX5.cif.gz: I:-15/J:15, 1KX5.cif.gz: I:-19/J:19, 1KX5.cif.gz: I:-31/J:31, 1KX5.cif.gz: I:-42/J:42, 1KX5.cif.gz: I:32/J:-32, 1KX5.cif.gz: I:39/J:-39, 1KX5.cif.gz: I:40/J:-40, 1KX5.cif.gz: I:42/J:-42, 1URN.cif.gz: R:19/R:2, 3CRX.cif.gz: C:18/D:19, 3CRX.cif.gz: C:20/F:17, 3CRX.cif.gz: C:23/F:14, 3CRX.cif.gz: C:24/F:13, 3CRX.cif.gz: C:32/F:5, 3CRX.cif.gz: D:13/E:24, 3CRX.cif.gz: D:14/E:23, 3CRX.cif.gz: D:17/E:20, 3CRX.cif.gz: D:5/E:32, 4OO8.cif.gz: B:84/B:94, 4YBB.cif.gz: AA:131/AA:231, 4YBB.cif.gz: AA:449/AA:486, 4YBB.cif.gz: AA:454/AA:479, 4YBB.cif.gz: AA:459/AA:473, 4YBB.cif.gz: AA:461/AA:471, 4YBB.cif.gz: AA:582/AA:760, 4YBB.cif.gz: AA:75/AA:95, 4YBB.cif.gz: AA:76/AA:93
 
 ## Transforms (largest geometry gap; facts and verdicts equal)
 

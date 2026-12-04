@@ -1,13 +1,13 @@
 {
  "source_stamp": {
   "foldmap": "0.2.0",
-  "code_fingerprint": "7879eea05bd9301c",
+  "code_fingerprint": "e9bb4578cae87c66",
   "package": "checkout",
-  "checkout_fingerprint": "7879eea05bd9301c",
+  "checkout_fingerprint": "e9bb4578cae87c66",
   "installed_matches_checkout": true,
   "git": {
-   "commit": "e1392f79daf7af623eb262bf476857cbb3dffc5e",
-   "dirty": false,
+   "commit": "16dd4122dee439e5c837ee19d20b7fe2e8e1fab5",
+   "dirty": true,
    "source": "asserted by runner"
   },
   "script": {
@@ -19,7 +19,7 @@
    "implementation": "CPython"
   },
   "platform": {
-   "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
    "machine": "x86_64"
   },
   "packages": {
@@ -347,7 +347,7 @@
   },
   "base_pairs": {
    "both": 820,
-   "only_foldmap": 54,
+   "only_foldmap": 55,
    "only_kernel": 5,
    "disagreements": {
     "hbond": [
@@ -394,7 +394,8 @@
      "4YBB.cif.gz: AA:459/AA:473",
      "4YBB.cif.gz: AA:461/AA:471",
      "4YBB.cif.gz: AA:582/AA:760",
-     "4YBB.cif.gz: AA:75/AA:95"
+     "4YBB.cif.gz: AA:75/AA:95",
+     "4YBB.cif.gz: AA:76/AA:93"
     ],
     "c1": [
      "1AOI.cif.gz: I:11/J:282",
@@ -402,7 +403,8 @@
      "1HYS.cif.gz: E:867/F:887",
      "4LD0.cif.gz: D:12/F:22",
      "4YBB.cif.gz: AA:112/AA:330",
-     "4YBB.cif.gz: AA:582/AA:760"
+     "4YBB.cif.gz: AA:582/AA:760",
+     "4YBB.cif.gz: AA:76/AA:93"
     ],
     "plane": [
      "1IHF.cif.gz: C:-37/E:37",
@@ -580,7 +582,7 @@
  },
  "base_pairs": {
   "both": 820,
-  "only_foldmap": 54,
+  "only_foldmap": 55,
   "only_kernel": 5,
   "disagreements": {
    "hbond": [
@@ -627,7 +629,8 @@
     "4YBB.cif.gz: AA:459/AA:473",
     "4YBB.cif.gz: AA:461/AA:471",
     "4YBB.cif.gz: AA:582/AA:760",
-    "4YBB.cif.gz: AA:75/AA:95"
+    "4YBB.cif.gz: AA:75/AA:95",
+    "4YBB.cif.gz: AA:76/AA:93"
    ],
    "c1": [
     "1AOI.cif.gz: I:11/J:282",
@@ -635,7 +638,8 @@
     "1HYS.cif.gz: E:867/F:887",
     "4LD0.cif.gz: D:12/F:22",
     "4YBB.cif.gz: AA:112/AA:330",
-    "4YBB.cif.gz: AA:582/AA:760"
+    "4YBB.cif.gz: AA:582/AA:760",
+    "4YBB.cif.gz: AA:76/AA:93"
    ],
    "plane": [
     "1IHF.cif.gz: C:-37/E:37",

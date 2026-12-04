@@ -43,7 +43,7 @@ def _highlight_text(mode: str, chains) -> str:
 
 def _focus_parts(text: str) -> tuple:
     text = (text or "").strip()
-    return (text or "auto", []) if text in ("", "auto", "none") else ("chains", _list(text))
+    return (text or "auto", []) if text in ("", "auto", "protomer", "none") else ("chains", _list(text))
 
 
 def _focus_text(mode: str, chains) -> str:

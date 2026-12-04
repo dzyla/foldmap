@@ -4061,7 +4061,8 @@ def _to_face(
         shift = up if toward == {1} else down if toward == {-1} else up if up < -down else down
 
     def crossing(s: float) -> bool:
-        return all(crosses_band((y0 + s, y1 + s), band) for y0, y1 in ends)
+        ds = float(_snap(y + s)) - y
+        return all(crosses_band((y0 + ds, y1 + ds), band) for y0, y1 in ends)
 
     if crossing(shift):
         return shift
@@ -4069,6 +4070,13 @@ def _to_face(
     targets = (band[0] - _PAST, band[1] + _PAST, mid - _PAST, mid + _PAST)
     moves = {0.0, *(f - e for y0, y1 in ends for e in (y0, y1) for f in targets)}
     for s in sorted(moves, key=lambda s: (abs(s), s)):
+        if crossing(s):
+            return s
+    # A bundle's feasible window can be narrower than _PAST (7ZDM: A:56-72 vs m:16-34 has a 0.034-unit window);
+    # every boundary of crossing(s) lies at face/mid minus an end, so probing the interval midpoints finds it.
+    edges = sorted({f - e for y0, y1 in ends for e in (y0, y1) for f in (band[0], band[1], mid)})
+    narrow = [(a + b) / 2 for a, b in zip(edges, edges[1:]) if b > a] + edges
+    for s in sorted(set(narrow), key=lambda s: (abs(s), s)):
         if crossing(s):
             return s
     return shift
@@ -6408,7 +6416,14 @@ def helix_label_pos(p: Placed, k: float | None = None) -> tuple[float, float]:
     k = _GLYPH_K.get() if k is None else k
     nx, ny = -np.sin(p.angle), np.cos(p.angle)
     across = abs(nx) * (_GLYPH_W * 1.5 + _NAME_PAD) + abs(ny) * _GLYPH_H / 2  # the box's half-reach across the side
-    side = (p.width / 2 + LABEL_GAP * k + max(0.0, across - LABEL_GAP) * (k - 1)) * (1 if ny >= 0 else -1)
+    reach = LABEL_GAP * k + max(0.0, across - LABEL_GAP) * (k - 1)
+    if p.label:
+        # A name wider than LABEL_GAP across a vertical/tilted bar (4+ glyphs: α153″, deposited αAG3) reaches back
+        # into its own bar at LABEL_GAP; push out by the ink excess plus _NAME_PAD so it clears (8RRX, 5LDW).
+        hw = _text_width(p.label, bold=False) * _EM_TUNED / 2 * k
+        if abs(nx) * hw > reach:
+            reach = abs(nx) * (hw + _NAME_PAD * k)
+    side = (p.width / 2 + reach) * (1 if ny >= 0 else -1)
     side *= p.label_side
     return float(p.cx + nx * side + ny * p.label_along), float(p.cy + ny * side - nx * p.label_along)
 
@@ -6951,8 +6966,9 @@ def _choose_label_sides(layout: Layout, sses: list[SSE], style: Style, mirrored:
     em = _ink_em(layout, style.font_scale)
     rects = [p.rect for p in [*layout.placed.values(), *layout.ghosts]]
     rects += [b for name, b in label_boxes(Layout(layout.placed, layout.bounds), []) if name.startswith("label:")]
-    na_style = "block" if style.na_style == "ladder" and layout.na_cropped else style.na_style  # as render draws it
-    row = {"ladder": NT_ROW, "letters": 0.0}.get(na_style) if style.nucleotide_labels else None  # stems' letters
+    na_style = "block" if style.na_style in ("ladder", "bases", "beads") and layout.na_cropped else style.na_style
+    rows = {"ladder": NT_ROW, "bases": NT_ROW, "letters": 0.0, "beads": 0.0}
+    row = rows.get(na_style) if style.nucleotide_labels else None
     layout.na_letter_rows = (row, bool(style.nucleotide_labels) and na_style != "block")
     bases = [s.bases for s in layout.nucleic.strands] if layout.nucleic is not None else []
     chains = [s.chain for s in layout.nucleic.strands] if layout.nucleic is not None else []

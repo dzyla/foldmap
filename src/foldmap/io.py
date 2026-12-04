@@ -399,6 +399,32 @@ def _one_conformer(model) -> None:
                 del res[k]
 
 
+_NA_ATOM_V2 = {
+    "C1*": "C1'",
+    "C2*": "C2'",
+    "C3*": "C3'",
+    "C4*": "C4'",
+    "C5*": "C5'",
+    "O2*": "O2'",
+    "O3*": "O3'",
+    "O4*": "O4'",
+    "O5*": "O5'",
+    "O1P": "OP1",
+    "O2P": "OP2",
+}
+
+
+def _normalize_na_atoms(model: gemmi.Model) -> None:
+    """Normalize PDB v2 sugar/phosphate atom names (C1*, O3*, O1P) to IUPAC v3 (C1', O3', OP1) so older
+    nucleic-acid PDB files are recognized and paired identically."""
+    for chain in model:
+        for res in chain:
+            for atom in res:
+                renamed = _NA_ATOM_V2.get(atom.name)
+                if renamed is not None:
+                    atom.name = renamed
+
+
 def read_model(path: str | Path, assembly: str = "auto"):
     """(model, deposited chain names). assembly: 'asu' as deposited; an assembly id from the file; or 'auto':
     the first assembly when it adds copies and stays within AUTO_MAX chains, or when it is one of several copies
@@ -415,6 +441,7 @@ def read_model(path: str | Path, assembly: str = "auto"):
         raise ValueError(f"{path}: no models")
     model = st[0]
     _one_conformer(model)
+    _normalize_na_atoms(model)
     deposited = {c.name for c in model}
     if assembly == "asu" or not st.assemblies:
         if assembly not in ("asu", "auto"):

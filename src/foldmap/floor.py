@@ -179,8 +179,9 @@ _FOCUS_WORDS = ("protomer",)  # focus values that are words, not chains: a surfa
 _SAID = {  # each surface's words for the options it has (suggestions' options); an option missing here is not named
     "cli": {"focus": "--focus {v}", "focus:protomer": "--focus {v}", "chains": "--chains {v}"},
     "mcp": {"focus": 'focus="{v}"', "focus:protomer": 'focus="{v}"', "chains": 'chains=["{v}"]'},
-    "app": {  # the app's controls (app_controls.chains_section; Large assemblies is app_controls.FOCUS): no subunit
+    "app": {  # the app's controls (app_controls.chains_section; Large assemblies is app_controls.FOCUS)
         "focus": "Chains & assembly, Large assemblies: these chains in full, {v}",
+        "focus:protomer": "Chains & assembly, Large assemblies: one subunit",
         "chains": "Chains & assembly, Chains: {v}",
     },
 }

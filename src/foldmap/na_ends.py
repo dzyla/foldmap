@@ -441,6 +441,34 @@ def off_unheld(layout: Layout, s: int, pts) -> np.ndarray:
         )
         if spot is not None:
             xy[i] = spot
+    for i in range(n - 1):
+        # A segment whose endpoints straddle an element's end (13FZ domains: B:2..3 across A:513-524's tip) cannot
+        # clear by moving one nucleotide alone; shift both endpoints together off the tip.
+        if ok(i, xy[i], xy[i + 1]):
+            continue
+        rest = np.vstack([np.delete(xy, [i, i + 1], axis=0), *others])
+        pair = next(
+            (
+                (qa, qb)
+                for step in _OFF_STEPS
+                for t in _OFF_TURNS
+                for dv in [step * _TRACE_HALF * np.array([math.cos(t), math.sin(t)])]
+                for qa, qb in [(_snap(xy[i] + dv), _snap(xy[i + 1] + dv))]
+                if (
+                    not len(rest)
+                    or (
+                        float(np.hypot(*(rest - qa).T).min()) >= _TRACE_HALF
+                        and float(np.hypot(*(rest - qb).T).min()) >= _TRACE_HALF
+                    )
+                )
+                and ok(i, qa, qb)
+                and (i == 0 or ok(i - 1, xy[i - 1], qa))
+                and (i + 1 == n - 1 or ok(i + 1, qb, xy[i + 2]))
+            ),
+            None,
+        )
+        if pair is not None:
+            xy[i], xy[i + 1] = pair
     return xy
 
 

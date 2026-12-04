@@ -260,6 +260,12 @@ def _boxes_of(bodies) -> np.ndarray:
     return np.stack([b[:, 0] - hx, b[:, 1] - hy, b[:, 0] + hx, b[:, 1] + hy], axis=1)
 
 
+def _placed_sses(layout: Layout) -> list:
+    """The SSEs placed in `layout` in chain/sequence order, so label_boxes includes protein chain-end N/C termini
+    and stubs (8W2Q, 9QMS, 7SA4, 31FZ)."""
+    return sorted((p.sse for p in layout.placed.values() if hasattr(p, "sse")), key=lambda s: (s.chain, s.start))
+
+
 def _place_letters(
     layout: Layout, paths: list[NAPath], loops=(), only=None
 ) -> dict[tuple[int, int], tuple[float, float]]:
@@ -311,6 +317,13 @@ def _place_letters(
     half = (-gw / 2, -gh / 2, gw / 2, gh / 2)
     named = [p for p in layout.placed.values() if getattr(getattr(p, "sse", None), "kind", None) in ("H", "G")]
     boxes += [np.add(_element_label_box(p, gw / _GLYPH_W), half) for p in named]  # as label_boxes has them
+    # Protein chain-end N/C labels and stubs (8W2Q: D:12's base letter on chain A's C-end stub)
+    if sses := _placed_sses(layout):
+        boxes += [
+            np.add(b, half)
+            for name, b in label_boxes(layout, sses)
+            if name.startswith(("N:", "C:", "N-stub:", "C-stub:"))
+        ]
     if only is not None:  # the ties' and gaps' labels, placed after the letters
         tie = (gw / 2 + 0.05, gh / 2)
         boxes += [
@@ -517,7 +530,9 @@ def _label_gaps(layout: Layout, paths: list[NAPath], loops=()) -> None:
     g = gw / 2 + 0.05, gh / 2
     glyphs = list(stem_points(layout, NT_ROW).values()) + list(layout.na_letters.values())
     glyphs += [xy for _, _, xy in layout.na_ends]
-    taken = [(x - g[0], y - g[1], x + g[0], y + g[1]) for x, y in glyphs] + [b for _, b in label_boxes(layout, [])]
+    taken = [(x - g[0], y - g[1], x + g[0], y + g[1]) for x, y in glyphs] + [
+        b for _, b in label_boxes(layout, _placed_sses(layout))
+    ]
     beads = list(stem_points(layout).values()) + [q for p in paths for q in p.nt_xy]
     beads = np.asarray(beads, float).reshape(-1, 2)
 
@@ -622,13 +637,14 @@ def _ties(layout: Layout, paths: list[NAPath], loops=()) -> list[NATie]:
 
     width = max((d.width for d in layout.stems), default=1.0)
     gw, gh = glyph(layout)  # a letter's room, sized from the text drawn
-    boxes = [b for _, b in label_boxes(layout, [])] + [
+    boxes = [b for _, b in label_boxes(layout, _placed_sses(layout))] + [
         (x - gw / 2, y - gh / 2, x + gw / 2, y + gh / 2) for _, _, (x, y) in layout.na_ends
     ]
     segments = [(a, b) for p in paths for a, b in zip(p.points, p.points[1:])]
     segments += [(a, b) for pts in loops for a, b in zip(pts, pts[1:])]
     seg = np.asarray(segments, float).reshape(-1, 4)
     seg_lo, seg_hi = np.minimum(seg[:, :2], seg[:, 2:]), np.maximum(seg[:, :2], seg[:, 2:])
+    placed_ticks: list[tuple] = []  # earlier ties' ticks so later tie labels keep clear of them
     taken = [*letters.values(), *where.values()]
     hw, hh = gw / 2 + 0.05, gh / 2
 
@@ -636,7 +652,7 @@ def _ties(layout: Layout, paths: list[NAPath], loops=()) -> list[NATie]:
         lo = np.minimum(box[:2], np.subtract(b, 0.15))
         hi = np.maximum(box[2:], np.add(b, 0.15))
         rows = np.flatnonzero(((seg_lo <= hi) & (seg_hi >= lo)).all(axis=1))
-        return [segments[k] for k in rows.tolist()]
+        return [segments[k] for k in rows.tolist()] + placed_ticks
 
     def clear(tick, at, own) -> bool:  # own: the tie's nucleotide, which the tick starts beside
         (a, b), (x, y) = tick, at
@@ -653,6 +669,8 @@ def _ties(layout: Layout, paths: list[NAPath], loops=()) -> list[NATie]:
             return False
         if any(min(box[2], o[2]) > max(box[0], o[0]) and min(box[3], o[3]) > max(box[1], o[1]) for o in boxes):
             return False
+        if any(clip_len(a, b, o) > 1e-9 for o in boxes):  # tick itself must not cross a terminus or other label (9QMS)
+            return False
         return not any(clip_len(p, q, box) > 1e-9 or _seg_dist(b, p, q) < 0.15 for p, q in near_segments(box, b))
 
     def misses(tick, at, own) -> tuple:  # how badly a mark that is not clear sits: what a reader sees first
@@ -662,7 +680,7 @@ def _ties(layout: Layout, paths: list[NAPath], loops=()) -> list[NATie]:
         on = sum(1 for k in _under(box) if any(_box_meets_body(box, part) for part in outlines[k])) + sum(  # text
             1 for o in boxes if min(box[2], o[2]) > max(box[0], o[0]) and min(box[3], o[3]) > max(box[1], o[1])
         )
-        tick_on = sum(1 for e in bodies if crosses_body(a, b, e))
+        tick_on = sum(1 for e in bodies if crosses_body(a, b, e)) + sum(1 for o in boxes if clip_len(a, b, o) > 1e-9)
         pts = np.asarray(taken, float).reshape(-1, 2)
         near = pts[np.hypot(*(pts - np.asarray(own, float)).T) > 1e-9]
         crowd = int((np.hypot(*(near - np.asarray(at, float)).T) < _LETTER_GAP + hh).sum())
@@ -698,6 +716,7 @@ def _ties(layout: Layout, paths: list[NAPath], loops=()) -> list[NATie]:
                     found = min(options, key=lambda o: misses(*o, xy))
                 (a, b), at = found
                 tie.marks.append(((float(a[0]), float(a[1])), (float(b[0]), float(b[1])), (float(at[0]), float(at[1]))))
+                placed_ticks.append((a, b))
                 boxes.append((at[0] - hw, at[1] - hh, at[0] + hw, at[1] + hh))
                 taken.append(np.asarray(at))
         out.append(tie)

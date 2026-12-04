@@ -265,7 +265,7 @@ def listed(options, current) -> list:
 
 
 HIGHLIGHT = ("none", "asu", "protomer", "chains")
-FOCUS = {"auto": "auto", "none": "none", "chains": "these chains in full"}
+FOCUS = {"auto": "auto", "protomer": "one subunit", "none": "none", "chains": "these chains in full"}
 
 
 def chains_section(st, ss: MutableMapping) -> None:

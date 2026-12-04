@@ -414,9 +414,9 @@ def _any(why: str) -> list[str]:
 # test_the_findings_are_exactly_these, not only the xfails below.
 FINDINGS = {
     "hbond": {"1AOI.cif.gz": 16, "1HYS.cif.gz": 2, "1KX5.cif.gz": 8, "1URN.cif.gz": 1, "3CRX.cif.gz": 9,
-              "4OO8.cif.gz": 1, "4YBB.cif.gz": 7},
+              "4OO8.cif.gz": 1, "4YBB.cif.gz": 8},
     "c1": ["1AOI.cif.gz: I:11/J:282", "1AOI.cif.gz: I:28/J:265", "1HYS.cif.gz: E:867/F:887", "4LD0.cif.gz: D:12/F:22",
-           "4YBB.cif.gz: AA:112/AA:330", "4YBB.cif.gz: AA:582/AA:760"],
+           "4YBB.cif.gz: AA:112/AA:330", "4YBB.cif.gz: AA:582/AA:760", "4YBB.cif.gz: AA:76/AA:93"],
     "plane": ["1IHF.cif.gz: C:-37/E:37", "4YBB.cif.gz: AA:456/AA:476", "4YBB.cif.gz: AA:457/AA:475",
               "4YBB.cif.gz: AA:80/AA:89", "4YBB.cif.gz: AA:82/AA:87"],
     "lambda": ["1AOI.cif.gz: I:25/J:268"],
@@ -428,7 +428,7 @@ FINDINGS = {
 def test_the_findings_are_exactly_these():
     by_fixture = {name: len(_disagreements(name).get("hbond", [])) for name in NA_FIXTURES}
     assert {k: v for k, v in by_fixture.items() if v} == FINDINGS["hbond"]
-    assert sum(FINDINGS["hbond"].values()) == 44
+    assert sum(FINDINGS["hbond"].values()) == 45
     for why in ("c1", "plane", "lambda", "modified"):
         assert sorted(_any(why)) == sorted(FINDINGS[why]), why
 

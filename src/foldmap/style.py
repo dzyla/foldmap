@@ -21,7 +21,7 @@ CHOICES = {
     "palette": tuple(PALETTES),
     "fill": ("bold", "pale", "outline"),  # solid colour / pale fills / white fills with coloured edges
     "na_extent": ("auto", "contacts", "all"),
-    "na_style": ("ladder", "ribbon", "block", "letters"),
+    "na_style": ("ladder", "bases", "beads", "ribbon", "block", "letters"),
     "color_by": (
         "chain",
         "sequence",
@@ -218,7 +218,7 @@ class Style:
     nucleotide_labels: bool = True  # base letters on DNA/RNA
     na_extent: str = "auto"  # DNA/RNA drawn: auto (all up to 300 nt, else the stems the protein touches),
     # contacts (the stretch the protein touches, +6 nt) or all
-    na_style: str = "ladder"  # stems as ladder (rails and rungs), ribbon (double helix), block (bars) or letters
+    na_style: str = "ladder"  # stems as ladder, bases (half-rungs), beads (VARNA-style), ribbon, block or letters
     helices_310: bool = True  # short 3-10 helices as small boxes (η1, η2...)
     sheet_panels: bool = True  # a light panel behind each β-sheet, so sandwiches read as two sheets
     loop_color: str = "black"

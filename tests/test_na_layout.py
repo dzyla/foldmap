@@ -810,8 +810,8 @@ def test_a_run_goes_round_a_stem_name_it_could_cross():
     lay, sses, _, _ = _routed("4YBB")
     at = {key: d for d in lay.stems for key in d.axial}
     names = [b for n, b in label_boxes(lay, sses) if n.startswith("stem-label:")]
-    run = next(p for p in lay.na_paths if p.between == ((1, 391), (1, 393)))
-    assert [at[k].name for k in run.between] == ["P17b", "P17a"] and not run.fallback
+    run = next(p for p in lay.na_paths if p.between and [at[k].name for k in p.between] == ["P17b", "P17a"])
+    assert not run.fallback
     pts = among(run, at)
     assert all(segment_clear(a, b, names) for a, b in zip(pts, pts[1:]))
 
@@ -1657,12 +1657,13 @@ console.log(JSON.stringify(['na:stem:3', 'na:stem:3:rails', 'na:label:3', 'na:ru
     assert json.loads(res.stdout) == ["stem:3", "stem:3", "stem:3", "run:5", None, None, "run:5", "stem:3", "run:12"]
 
 
-def test_explorer_page_of_a_nucleic_acid_only_file_has_no_contact_map():
+def test_explorer_page_of_a_nucleic_acid_only_file_has_contact_map():
     from foldmap.interactive import build_page
 
     page = build_page(_path("1EHZ"))
     data = json.loads(page.split('<script type="application/json" id="topo-data">', 1)[1].split("</script>", 1)[0])
-    assert data["residues"] == [] and data["ca"] == []
+    assert len(data["residues"]) == len(data["ca"]) == 76
+    assert all(r.get("na") == 1 for r in data["residues"])
     assert data["links"]["nucleics"][0]["key"] == "stem:0" and data["links"]["nucleics"][0]["het"]
     app = page.split('<script id="topo-app">', 1)[1]
     assert "data.ca.length > 0" in app and "if (!hasMap) return;" in app

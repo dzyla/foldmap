@@ -465,7 +465,7 @@ class Page:
             gid = a.get_gid() or ""
             if gid.startswith(LINE_GIDS) or GLYCAN_STEM.match(gid):
                 self.lines.append((gid, _polylines(a), a.get_zorder(), a.get_linewidth() * fig.dpi / 72 / 2))
-            elif gid.startswith((*ELEMENT_BODIES, *OWN_BODIES, *DATA_BODIES, "na:stem:", "na:curve:")):
+            elif gid.startswith((*ELEMENT_BODIES, *OWN_BODIES, *DATA_BODIES, "na:stem:", "na:curve:", "na:bead:")):
                 path = a.get_path().transformed(a.get_transform())
                 self.bodies.append((gid, path, a.get_zorder(), _opaque(a)))
             if gid.startswith("legend"):
@@ -734,7 +734,7 @@ def text_collisions(drawn, *, clearance_px: float = 0.0, page: Page | None = Non
             tb, gb, b = page.texts[i + 1 + j]
             if ga != gb and _texts_meet(a, b) and _texts_meet(*page.pair_boxes(ta, a, tb, b)):
                 hits.append(f"{ga} × {gb}")
-    stems = ("na:stem:", "na:curve:")  # stems and curves: their whole body below (page.stems)
+    stems = ("na:stem:", "na:curve:", "na:bead:")  # stems, curves, beads (opaque badges cover lines behind letter)
     bodies = [(body, path, _owner(body) or body) for body, path, _, _ in page.bodies if not body.startswith(stems)]
     body_rows = _extents([path.get_extents() for _, path, _ in bodies])  # each body measured once
     stem_rows = _extents([path.get_extents() for _, path, _ in page.stems])

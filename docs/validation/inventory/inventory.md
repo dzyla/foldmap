@@ -79,14 +79,14 @@ every correction of a rule are by hand.
 
 | kind | items | biology | geometry | measured | named-entry | convention | unknown |
 |---|---|---|---|---|---|---|---|
-| constant | 588 | 62 | 25 | 28 | 34 | 102 | 337 |
-| default | 33 | 0 | 0 | 0 | 0 | 3 | 30 |
+| constant | 589 | 62 | 25 | 28 | 34 | 103 | 337 |
+| default | 34 | 0 | 0 | 0 | 0 | 4 | 30 |
 | local | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| comparison | 301 | 0 | 0 | 0 | 0 | 159 | 142 |
-| argument | 674 | 0 | 1 | 0 | 0 | 193 | 480 |
+| comparison | 305 | 0 | 0 | 0 | 0 | 163 | 142 |
+| argument | 693 | 0 | 1 | 0 | 0 | 214 | 478 |
 | fallback | 24 | 0 | 0 | 0 | 4 | 1 | 19 |
 | fallback-marker | 29 | 0 | 0 | 0 | 3 | 0 | 26 |
-| all | 1650 | 62 | 26 | 28 | 41 | 458 | 1035 |
+| all | 1675 | 62 | 26 | 28 | 41 | 485 | 1033 |
 
 Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (evidence starting `git:`: a commit whose message ties the value to the entries).
 
@@ -535,8 +535,8 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 
 | id | kind | value | at | origin | evidence | tests naming it | check |
 |---|---|---|---|---|---|---|---|
-| `floor:measures:argument:3@ead16c7c` | argument | 3 | "text_pt": None if text is None else round(text, 3), | convention | rounding digits | app29, copies, floor | - |
-| `floor:measures:argument:3@11773890` | argument | 3 | "smallest_pt": None if smallest is None else round(smallest, 3), | convention | rounding digits | app29, copies, floor | - |
+| `floor:measures:argument:3@ead16c7c` | argument | 3 | "text_pt": None if text is None else round(text, 3), | convention | rounding digits | app29, copies, floor, paper | - |
+| `floor:measures:argument:3@11773890` | argument | 3 | "smallest_pt": None if smallest is None else round(smallest, 3), | convention | rounding digits | app29, copies, floor, paper | - |
 | `floor:reasons_of:comparison:1e-6@027f97a0` | comparison | 1e-6 | if text is not None and text < MIN_TEXT_PT - 1e-6: | convention | a floating-point tolerance | floor | - |
 
 ## frame
@@ -638,9 +638,9 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `io:_operator_tags:comparison:1e-3@561161d9` | comparison | 1e-3 | if not len(c) or not len(c[0]) or c[0][0].pos.dist(p) > 1e-3: | unknown | - | - | - |
 | `io:_same_proteins:argument:20@7ee7e2fd` | argument | 20 | or min(len(seq), len(ref)) < max(20, SAME_LENGTH * max(len(seq), len(ref))) | unknown | line last changed by 2a8ae8e C30 (random-100 fix round 1): a peptide is not a copy of its receptor; chains that pair are one object (3OWW) (git blame; evidence only) | assembly | - |
 | `io:read_model:argument:1e-3@bc170007` | argument | 1e-3 | if name not in claimed and len(o) == len(xyz) and np.allclose(o, xyz, atol=1e-3): | unknown | - | app_scope, assembly, datafile, hbonds +12 | - |
-| `io:load_backbone:argument:4@3fcf5457` | argument | 4 | return Backbone([], np.zeros((0, 4, 3)), np.zeros(0, bool), set(), np.zeros(0)) # drawn on its own | convention | an array's shape | 310, align, assembly, datafile +26 | - |
-| `io:load_backbone:argument:3@3fcf5457` | argument | 3 | return Backbone([], np.zeros((0, 4, 3)), np.zeros(0, bool), set(), np.zeros(0)) # drawn on its own | convention | an array's shape | 310, align, assembly, datafile +26 | - |
-| `io:load_nucleic:argument:5@0a63058f` | argument | 5 | ns = gemmi.NeighborSearch(model, st.cell, 5).populate() | unknown | - | assembly, datafile, independent_kernels, na_pairs +4 | - |
+| `io:load_backbone:argument:4@3fcf5457` | argument | 4 | return Backbone([], np.zeros((0, 4, 3)), np.zeros(0, bool), set(), np.zeros(0)) # drawn on its own | convention | an array's shape | 310, align, assembly, datafile +27 | - |
+| `io:load_backbone:argument:3@3fcf5457` | argument | 3 | return Backbone([], np.zeros((0, 4, 3)), np.zeros(0, bool), set(), np.zeros(0)) # drawn on its own | convention | an array's shape | 310, align, assembly, datafile +27 | - |
+| `io:load_nucleic:argument:5@0a63058f` | argument | 5 | ns = gemmi.NeighborSearch(model, st.cell, 5).populate() | unknown | - | assembly, datafile, independent_kernels, na_pairs +5 | - |
 | `io:_ligands:argument:5@c5dac063` | argument | 5 | search = gemmi.NeighborSearch(model, gemmi.UnitCell(), 5).populate() | unknown | - | ligands | - |
 
 ## layout
@@ -652,7 +652,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:SCALE` | constant | 0.23 | SCALE = 0.23 # page units per Å (PITCH / 4.8 Å strand spacing) | geometry | "PITCH / 4.8 Å strand spacing"; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | 310, layout, like, membrane +6 | - |
 | `layout:HEAD` | constant | 1.0 | HEAD = 1.0 # strand arrowhead width | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | layout | - |
 | `layout:HEAD_LEN` | constant | 0.7 | HEAD_LEN = 0.7 # strand arrowhead length (at most 0.45 of a short strand) | unknown | earliest in this file: 2473be0 2026-10-11 A helix over a sheet of its own colour takes a darker tone; its name keeps off a… | layout | - |
-| `layout:HELIX_W` | constant | 1.0 | HELIX_W = 1.0 # helix ribbon diameter, ~4.4 Å: one arrowhead wide, as in a cartoon (Style.helix_scale) | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | 310, copies, domains, heldout_budgets +5 | - |
+| `layout:HELIX_W` | constant | 1.0 | HELIX_W = 1.0 # helix ribbon diameter, ~4.4 Å: one arrowhead wide, as in a cartoon (Style.helix_scale) | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | 310, copies, domains, heldout_budgets +6 | - |
 | `layout:STRAND_RISE` | constant | 3.3 | STRAND_RISE = 3.3 # Å per residue along a strand | biology | Å per residue along a strand; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | layout | - |
 | `layout:HELIX_RISE` | constant | 1.5 | HELIX_RISE = 1.5 # Å per residue along a helix | biology | Å per residue along an α-helix; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | layout | - |
 | `layout:TEN_RISE` | constant | 2.0 | TEN_RISE = 2.0 # Å per residue along a 3-10 helix | biology | Å per residue along a 3-10 helix; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | 310 | - |
@@ -661,7 +661,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:_ROW_GAP` | constant | 2.5 | _ROW_GAP = 2.5 # between neighbours in a stack row | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
 | `layout:_ROW_SPACING` | constant | 3.2 | _ROW_SPACING = 3.2 # between stack rows: room for a chain-end label below one row and above the next | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
 | `layout:LABEL_GAP` | constant | 0.3 | LABEL_GAP = 0.3 # a helix label's centre sits this far beyond the side of the element box (times glyph_scale) | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | label_scale | - |
-| `layout:_NAME_PAD` | constant | 0.05 | _NAME_PAD = 0.05 # a helix name's keep-out box reaches this far past its glyphs (times glyph_scale) | unknown | earliest in this file: ae43b7f 2026-10-21 Helix names keep their gap to their bars at any font_scale (plan 22 Task 1) | label_scale | - |
+| `layout:_NAME_PAD` | constant | 0.05 | _NAME_PAD = 0.05 # a helix name's keep-out box reaches this far past its glyphs (times glyph_scale) | unknown | earliest in this file: ae43b7f 2026-10-21 Helix names keep their gap to their bars at any font_scale (plan 22 Task 1) | label_scale, v1_fixes | - |
 | `layout:END_STUB` | constant | 0.7 | END_STUB = 0.7 # chain-end stub length | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
 | `layout:END_LABEL` | constant | 1.15 | END_LABEL = 1.15 # distance from a chain-end port to its N/C letter | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | route, text_clear | - |
 | `layout:LONG_TAIL` | constant | 10 | LONG_TAIL = 10 # a chain end with this many residues or more past its last element gets a count ("14 aa") | unknown | introduced by bc5578c (C1: 29RY, 2DGS, 8W9Y), whose message does not tie this value to those entries; earliest in this file: bc5578c 2026-10-13 C1 (random-100): tail counts placed clear of loops, elements and text, from the … | - | - |
@@ -740,7 +740,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:_JOIN_TRIES` | constant | 40 | _JOIN_TRIES = 40 # _SLIDE_STEP moves an unpaired member joining its regrouped copy may take to clear its members | unknown | introduced by 4691767 (C2b-3: 6JLN, 9P1X, 7QUP), whose message does not tie this value to those entries; earliest in this file: 4691767 2026-10-16 A copy's sheets are never regrouped to mimic its mate; lone pieces stay with the… | layout | - |
 | `layout:_WIDEN_GAP` | constant | 0.1 | _WIDEN_GAP = 0.1 # page units kept between two members of one item that a width set by hand pushed apart | unknown | earliest in this file: 2fd5f74 2026-10-22 Each element's own colour and width (plan 23 Task 1): --color/--width, element_c… | - | - |
 | `layout:BAND_TOUCH` | constant | 1e-9 | BAND_TOUCH = 1e-9 # page units: a drawn end this near a face reaches it (float noise only: 6DQN's ports, ~4e-15 short) | convention | "float noise only: 6DQN's ports, ~4e-15 short"; earliest in this file: 24ad3d2 2026-10-24 One crossing rule for the membrane view, A18 and data; sides from the loops (pla… | membrane | - |
-| `layout:_PAST` | constant | 0.1 | _PAST = 0.1 # page units: _to_face's own moves take an end this far past a face or the middle (0.4 Å at SCALE) | unknown | earliest in this file: ecd734d 2026-10-24 Task 1 fix round 1: strict middle, soluble elements in the slab, CI tests for th… | membrane | - |
+| `layout:_PAST` | constant | 0.1 | _PAST = 0.1 # page units: _to_face's own moves take an end this far past a face or the middle (0.4 Å at SCALE) | unknown | earliest in this file: ecd734d 2026-10-24 Task 1 fix round 1: strict middle, soluble elements in the slab, CI tests for th… | membrane, v1_fixes | - |
 | `layout:_BOUND_SLACK` | constant | 1e-3 | _BOUND_SLACK = 1e-3 # page units (0.004 Å) kept inside a bound, so a place snapped to the grid (_GRID) stays within it | unknown | cites rulings P23; earliest in this file: ffde4b5 2026-10-25 Membrane band laid out first, every other element held by a one-sided bound (pla… | - | - |
 | `layout:_FACE_ROWS` | constant | 3 | _FACE_ROWS = 3 # rows a face holds its flat helices in, the first on the face, the others stacked outward | unknown | introduced by 0a35b86 (plan 26: 5LDW), whose message ties 5LDW to _PAST, not this value; earliest in this file: 0a35b86 2026-10-24 Task 2 fix round 1: face rows, columns in order, 5LDW crossing, side names off l… | - | - |
 | `layout:_ROW_TOUCH` | constant | 1e-3 | _ROW_TOUCH = ( | convention | a float tolerance (1e-3 page units); earliest in this file: 0a35b86 2026-10-24 Task 2 fix round 1: face rows, columns in order, 5LDW crossing, side names off l… | - | - |
@@ -782,7 +782,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:_OVER_STUB` | constant | 0.6 | _OVER_STUB = 0.6 # page units: the straight run of a loop out of a strand's end, kept clear of a name over the sheet | unknown | earliest in this file: 85ed1e6 2026-10-11 Helices packing on a sheet face are drawn over the sheet plate, semi-transparent… | - | - |
 | `layout:_OVER_ALONG` | constant | (0.0, -1 / 3, 1 / 3) | _OVER_ALONG = (0.0, -1 / 3, 1 / 3) # where a name over a sheet may sit along its helix: helix lengths from its middle | unknown | earliest in this file: 85ed1e6 2026-10-11 Helices packing on a sheet face are drawn over the sheet plate, semi-transparent… | - | - |
 | `layout:COUNT_ROOM` | constant | 1.0 | COUNT_ROOM = 1.0 # page units a count may stand past the layout's bounds and lines (render's page margin, `pad`) | unknown | earliest in this file: c45f456 2026-10-16 Counts and helix names test a line as A6 reads it: one exact segment test at hal… | - | - |
-| `layout:_EM_TUNED` | constant | 0.55 * SHAFT | _EM_TUNED = 0.55 * SHAFT # page units per em of the figure's text (before Style.font_scale), on every page | unknown | earliest in this file: a3cf24d 2026-10-15 C4 (random-100, batch C1): text has a 6 pt floor and the page grows instead; leg… | heldout_budgets, page_text | - |
+| `layout:_EM_TUNED` | constant | 0.55 * SHAFT | _EM_TUNED = 0.55 * SHAFT # page units per em of the figure's text (before Style.font_scale), on every page | unknown | earliest in this file: a3cf24d 2026-10-15 C4 (random-100, batch C1): text has a 6 pt floor and the page grows instead; leg… | heldout_budgets, page_text, v1_fixes | - |
 | `layout:_MIN_SCALE` | constant | MIN_TEXT_PT / (_EM_TUNED * 72) | _MIN_SCALE = MIN_TEXT_PT / (_EM_TUNED * 72) # inches per page unit at which the text is MIN_TEXT_PT | geometry | MIN_TEXT_PT / (_EM_TUNED * 72); earliest in this file: a3cf24d 2026-10-15 C4 (random-100, batch C1): text has a 6 pt floor and the page grows instead; leg… | - | - |
 | `layout:MPL_MIN_PT` | constant | 1.0 | MPL_MIN_PT = 1.0 # matplotlib draws no text smaller than this (FontProperties.set_size floors a size under 1 pt) | convention | "matplotlib draws no text smaller than this"; earliest in this file: bc0e375 2026-10-17 Held-out domain names and loops (plan 15 task 2): names and leaders off the ways… | heldout_budgets, page_text | - |
 | `layout:SMALLEST_TEXT` | constant | 0.6 | SMALLEST_TEXT = 0.6 # ems of the figure's text: the smallest render draws (a ligand's name, a residue number) | unknown | earliest in this file: bc0e375 2026-10-17 Held-out domain names and loops (plan 15 task 2): names and leaders off the ways… | heldout_budgets, page_text | - |
@@ -950,7 +950,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:_place_domain_names:fallback-marker` | fallback-marker | 1 | (else of all), the one that leaves the ways out the most (random-100 held-out 7NZ2: a name falling back to the | named-entry:7NZ2 | holds domain_name_least_bad | domains | - |
 | `layout:_ink_line:fallback-marker` | fallback-marker | 1 | pen += advance.get(c, _FALLBACK_WIDTH * tm.UNITS) | unknown | holds glyph_width_guessed | na_layout, text_clear | - |
 | `layout:<module>:fallback-marker` | fallback-marker | 1 | _FALLBACK_WIDTH = 0.6 # ems: a character the metric table lacks (about a bold lower-case letter) | unknown | _FALLBACK_WIDTH: the width glyph_width_guessed takes | - | - |
-| `layout:_text_width:fallback-marker` | fallback-marker | 1 | guess = _FALLBACK_WIDTH * text_metrics.UNITS | unknown | holds glyph_width_guessed | domains, inventory, names | - |
+| `layout:_text_width:fallback-marker` | fallback-marker | 1 | guess = _FALLBACK_WIDTH * text_metrics.UNITS | unknown | holds glyph_width_guessed | domains, inventory, names, v1_fixes | - |
 | `layout:_pick_slot:fallback-marker` | fallback-marker | 2 | room; else (a fallback, logged) the one with the most room among the clear and nearer ones, else among the clear | unknown | the choice behind stem_name_least_bad (counted by its caller, _choose_label_sides) | na_layout | - |
 
 ## layoutfile
@@ -1116,7 +1116,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `na_ends:_side_start:argument:6@4f83f474` | argument | 6 | found.append((round(d, 6), c)) | convention | rounding digits | - | - |
 | `na_ends:_gap:argument:1e-9@36a76709` | argument | 1e-9 | chord = chord / max(float(np.hypot(*chord)), 1e-9) | convention | a floating-point tolerance | na_layout, na_metrics | - |
 | `na_ends:_tail:fallback-marker` | fallback-marker | 2 | drawn so far (`strands`); else it is drawn straight, a fallback. A drawing that keeps out of its partner's | unknown | a free end drawn straight: counted as na_tail_straight (route_na.route_nucleic, over the paths as drawn) | na_layout | - |
-| `na_ends:off_unheld:fallback-marker` | fallback-marker | 1 | fallback). Run once the elements are placed (layout.layout): random-100 held-out 13FZ's RNA B, held by its sheet at | named-entry:13FZ | a trace nucleotide no nudge clears stays: counted as na_trace_unclear | na_text_keepoff | - |
+| `na_ends:off_unheld:fallback-marker` | fallback-marker | 1 | fallback). Run once the elements are placed (layout.layout): random-100 held-out 13FZ's RNA B, held by its sheet at | named-entry:13FZ | a trace nucleotide no nudge clears stays: counted as na_trace_unclear | na_text_keepoff, v1_fixes | - |
 | `na_ends:_gap:fallback-marker` | fallback-marker | 4 | fallback = route is None | unknown | counted as na_gap_unclear | na_layout, na_metrics | - |
 
 ## na_labels
@@ -1162,9 +1162,11 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `na_labels:_ties.near_segments:argument:0.15@f355cefd` | argument | 0.15 | hi = np.maximum(box[2:], np.add(b, 0.15)) | unknown | - | - | - |
 | `na_labels:_ties.clear:comparison:1e-9@7dd31f5a` | comparison | 1e-9 | near = pts[np.hypot(*(pts - np.asarray(own, float)).T) > 1e-9] | convention | a floating-point tolerance | - | - |
 | `na_labels:_ties.clear:comparison:0.2@244477d5` | comparison | 0.2 | if (_seg_dists(near, a, b) < 0.2).any(): | unknown | - | - | - |
+| `na_labels:_ties.clear:comparison:1e-9@f479a3cb` | comparison | 1e-9 | if any(clip_len(a, b, o) > 1e-9 for o in boxes): # tick itself must not cross a terminus or other label (9QMS) | convention | a floating-point tolerance | - | - |
 | `na_labels:_ties.clear:comparison:1e-9@bb96f383` | comparison | 1e-9 | return not any(clip_len(p, q, box) > 1e-9 or _seg_dist(b, p, q) < 0.15 for p, q in near_segments(box, b)) | convention | a floating-point tolerance | - | - |
 | `na_labels:_ties.clear:comparison:0.15@bb96f383` | comparison | 0.15 | return not any(clip_len(p, q, box) > 1e-9 or _seg_dist(b, p, q) < 0.15 for p, q in near_segments(box, b)) | unknown | - | - | - |
 | `na_labels:_ties.misses:comparison:1e-9@618208a9` | comparison | 1e-9 | through = sum(1 for p, q in near_segments(box, b) if clip_len(p, q, box) > 1e-9) # lines across its label | convention | a floating-point tolerance | na_layout | - |
+| `na_labels:_ties.misses:comparison:1e-9@a0e57ce3` | comparison | 1e-9 | tick_on = sum(1 for e in bodies if crosses_body(a, b, e)) + sum(1 for o in boxes if clip_len(a, b, o) > 1e-9) | convention | a floating-point tolerance | na_layout | - |
 | `na_labels:_ties.misses:comparison:1e-9@7dd31f5a` | comparison | 1e-9 | near = pts[np.hypot(*(pts - np.asarray(own, float)).T) > 1e-9] | convention | a floating-point tolerance | na_layout | - |
 | `na_labels:_ties:argument:1e-9@fdac1dac` | argument | 1e-9 | toward = toward / max(float(np.hypot(*toward)), 1e-9) | convention | a floating-point tolerance | na_layout, na_text_keepoff | - |
 | `na_labels:_ties:argument:0.1@7ea7b703` | argument | 0.1 | options.append(((a, b), b + u * (hh + 0.1))) | unknown | - | na_layout, na_text_keepoff | - |
@@ -1362,6 +1364,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `render:_BAND` | constant | 0.36 | _BAND = 0.36 # ribbon width along the axis, as a fraction of one turn | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | route | - |
 | `render:_SHINE` | constant | 0.4 | _SHINE = 0.4 # highlight width, as a fraction of the ribbon | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
 | `render:_DNA_SEG` | constant | 16 | _DNA_SEG = 16 # points along each half-turn | convention | sampling points; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
+| `render:_BEAD_R` | constant | _DNA_TUBE * 1.05 | _BEAD_R = _DNA_TUBE * 1.05 # nucleotide badge radius for na_style=beads (matches contact bead scale) | convention | "nucleotide badge radius for na_style=beads (matches contact bead scale)" | - | test_v1_fixes |
 | `render:_TIE_LABEL` | constant | 0.75 | _TIE_LABEL = 0.75 # a tie label's size: a base letter's (0.75 of the text size) | geometry | "a base letter's (0.75 of the text size)"; earliest in this file: 57d8694 2026-10-10 feat: nucleic-acid backbones in their own colour by modality, chain or override;… | - | - |
 | `render:_CURVE_MAX` | constant | 3.0 | _CURVE_MAX = 3.0 # longest stretch of a leg a curved corner may take | unknown | earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
 | `render:_T` | constant | np.linspace(0.0, 1.0, 25)[:, None] | _T = np.linspace(0.0, 1.0, 25)[:, None] | convention | sampling points; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
@@ -1427,8 +1430,21 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `render:_rung_lines:argument:1e-9@b4b83675` | argument | 1e-9 | v = (q - p) / max(float(np.hypot(*(q - p))), 1e-9) | convention | a floating-point tolerance | - | - |
 | `render:_rung_lines:argument:1.4@61cc0b8b` | argument | 1.4 | lw=ink.lw * 1.4, | unknown | - | - | - |
 | `render:_rung_lines:argument:1.5@24372526` | argument | 1.5 | ls=(0, (1, 1.5)) if pair in ink.gu else "-", | unknown | - | - | - |
-| `render:_ladder:argument:0.3@96e0981f` | argument | 0.3 | np.array([d.point(key, 0.3 if key in d.bulges else 0.0) for key in mine]) | unknown | - | - | - |
-| `render:_ladder:argument:2.2@b066c232` | argument | 2.2 | lw=ink.lw * 2.2 * weight, | unknown | - | - | - |
+| `render:_base_rungs:comparison:1e-9@07619ae1` | comparison | 1e-9 | if dist < 1e-9: | convention | a floating-point tolerance | - | - |
+| `render:_base_rungs:argument:0.1@7ddba4b7` | argument | 0.1 | gap = min(0.1, dist * 0.12) | convention | centre gap between paired half-rungs in na_style=bases | - | test_v1_fixes |
+| `render:_base_rungs:argument:0.12@7ddba4b7` | argument | 0.12 | gap = min(0.1, dist * 0.12) | convention | centre gap fraction of stem width in na_style=bases | - | test_v1_fixes |
+| `render:_base_rungs:argument:3.0@c71f9939` | argument | 3.0 | lw=ink.lw * 3.0, | convention | stroke weight of base-coloured half-rungs in na_style=bases | - | test_v1_fixes |
+| `render:_base_rungs:argument:0.4@89158132` | argument | 0.4 | _DNA_TUBE * 0.4, | convention | wobble dot radius for G·U pairs in na_style=bases | - | test_v1_fixes |
+| `render:_base_rungs:argument:0.4@7543d4b7` | argument | 0.4 | lw=ink.lw * 0.4, | convention | wobble dot outline weight in na_style=bases | - | test_v1_fixes |
+| `render:_base_rungs:argument:0.1@8143f4a9` | argument | 0.1 | zorder=Z["na-rung"] + 0.1, | convention | drawing order | - | - |
+| `render:_bead_rungs:comparison:1e-9@07619ae1` | comparison | 1e-9 | if dist < 1e-9: | convention | a floating-point tolerance | - | - |
+| `render:_bead_rungs:argument:0.4@8d504d83` | argument | 0.4 | dot = Circle((p + q) / 2, _DNA_TUBE * 0.4, fc=ink.front, ec="none", zorder=Z["na-rung"]) | convention | Leontis-Westhof wobble dot radius in na_style=beads | - | test_v1_fixes |
+| `render:_bead_rungs:argument:0.9@bd9c5529` | argument | 0.9 | lw=ink.lw * 0.9, | convention | stroke weight of double/triple H-bond bars in na_style=beads | - | test_v1_fixes |
+| `render:_bead_rungs:argument:1.2@df43c0ee` | argument | 1.2 | lw=ink.lw * 1.2, | convention | stroke weight of single pair bar in na_style=beads | - | test_v1_fixes |
+| `render:_stem_rails:default:lw_scale` | default | 2.2 | def _stem_rails(ink: _NAInk, k: int, d: PlacedStem, lw_scale: float = 2.2) -> None: | convention | stem backbone stroke multiplier (shared by ladder, bases, beads) | - | test_v1_fixes |
+| `render:_stem_rails:argument:0.3@96e0981f` | argument | 0.3 | np.array([d.point(key, 0.3 if key in d.bulges else 0.0) for key in mine]) | convention | outward bulge offset on a stem rail (shared from _ladder) | - | test_v1_fixes |
+| `render:_beads:argument:1.5@8a1b8ecb` | argument | 1.5 | _stem_rails(ink, k, d, lw_scale=1.5) | convention | lighter backbone rail behind circular badges in na_style=beads | - | test_v1_fixes |
+| `render:_beads:argument:0.3@8a8b853c` | argument | 0.3 | letters[key] = (d.point(key, 0.3 if key in d.bulges else 0.0), _upright(d.angle)) | convention | outward bulge offset matching _stem_rails for na_style=beads | - | test_v1_fixes |
 | `render:_draw_stem_label:argument:0.8@689a8d37` | argument | 0.8 | *text_anchor(d.name, True, stem_label_pos(d), ink.em * 0.8, _upright(d.angle)), | unknown | - | - | - |
 | `render:_draw_stem_label:argument:0.8@d613b6a1` | argument | 0.8 | fontsize=ink.font * 0.8, | unknown | - | - | - |
 | `render:_ribbon:argument:0.8@c609e7ea` | argument | 0.8 | lw=ink.lw * 0.8, | unknown | - | - | - |
@@ -1456,6 +1472,15 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `render:_draw_strands:argument:0.75@ea89db02` | argument | 0.75 | t = ink.ax.text(*xy, path.label, ha="center", va=va, fontsize=ink.font * 0.75, color=ink.front) | unknown | - | - | - |
 | `render:_draw_na_marks:argument:1.5@52e8e8e8` | argument | 1.5 | ls=(0, (1, 1.5)) if wobble else "-", | unknown | - | na_layout | - |
 | `render:_draw_na_marks:argument:1.2@df43c0ee` | argument | 1.2 | lw=ink.lw * 1.2, | unknown | - | na_layout | - |
+| `render:_draw_na_marks:argument:0.55@05c8794a` | argument | 0.55 | _DNA_TUBE * 0.55, | convention | unpaired base marker radius in na_style=bases | na_layout | test_v1_fixes |
+| `render:_draw_na_marks:argument:0.4@7543d4b7` | argument | 0.4 | lw=ink.lw * 0.4, | convention | unpaired base marker outline weight in na_style=bases | na_layout | test_v1_fixes |
+| `render:_draw_na_marks:argument:0.05@39e159ab` | argument | 0.05 | zorder=Z["na-front"] + 0.05, | convention | drawing order | na_layout | - |
+| `render:_draw_na_marks:argument:0.35@cc3cb23d` | argument | 0.35 | fc = darken(base_col, 0.35) if dark_bg else tint(base_col, 0.35) | convention | dark-theme badge fill shading in na_style=beads | na_layout | test_v1_fixes |
+| `render:_draw_na_marks:argument:0.35@cc3cb23d#2` | argument | 0.35 | fc = darken(base_col, 0.35) if dark_bg else tint(base_col, 0.35) | convention | light-theme pastel badge tint in na_style=beads | na_layout | test_v1_fixes |
+| `render:_draw_na_marks:argument:1.8@9ef180e4` | argument | 1.8 | circ = Circle(xy, _BEAD_R, fc=fc, ec=ec, lw=ink.lw * (1.8 if hit else 0.9), zorder=Z["na-front"] + 0.1) | convention | protein-contact rim stroke weight in na_style=beads | na_layout | test_v1_fixes |
+| `render:_draw_na_marks:argument:0.9@9ef180e4` | argument | 0.9 | circ = Circle(xy, _BEAD_R, fc=fc, ec=ec, lw=ink.lw * (1.8 if hit else 0.9), zorder=Z["na-front"] + 0.1) | convention | chain-colour badge rim stroke weight in na_style=beads | na_layout | test_v1_fixes |
+| `render:_draw_na_marks:argument:0.1@9ef180e4` | argument | 0.1 | circ = Circle(xy, _BEAD_R, fc=fc, ec=ec, lw=ink.lw * (1.8 if hit else 0.9), zorder=Z["na-front"] + 0.1) | convention | drawing order | na_layout | - |
+| `render:_draw_na_marks:argument:0.65@c7765eed` | argument | 0.65 | fontsize=ink.font * 0.65, | convention | centred base letter scale inside badge in na_style=beads | na_layout | test_v1_fixes |
 | `render:_draw_na_marks:argument:0.75@2382bf18` | argument | 0.75 | *text_anchor(base, bool(hit), xy, ink.em * 0.75, rot), # centred on xy, as the layout measures it | unknown | - | na_layout | - |
 | `render:_draw_na_marks:argument:0.75@248ad675` | argument | 0.75 | fontsize=ink.font * 0.75, | unknown | - | na_layout | - |
 | `render:_draw_na_marks:argument:0.6@96c9594b` | argument | 0.6 | linewidths=ink.lw * 0.6, | unknown | - | na_layout | - |

@@ -115,11 +115,17 @@ def _branch_columns(track: list[int], off: list[tuple[int, int]], strands: list[
 
 def _other_rings(graph: nx.Graph, nodes: set[int], ring: list[int]) -> list[list[int]]:
     """The parts of a component, its ring taken out, that close a barrel of their own (a cycle of at least
-    _BARREL_MIN strands, _ring): each a sheet of its own (1EYG: subunit B's OB-fold barrel, joined to A's by one
-    pairing, A:1005-1021 with B:2005-2021). The rest stays with the ring, its strands accessory."""
-    rest = graph.subgraph(nodes - set(ring))
+    _BARREL_MIN strands, _ring) and are not biconnected to `ring`: each a sheet of its own (1EYG: subunit B's
+    OB-fold barrel, joined to A's by one pairing, A:1005-1021 with B:2005-2021). A part biconnected to `ring`
+    (8WLE's 26-chain ring, joined at both ends) belongs to the same ring and stays with it. The rest stays with
+    the ring, its strands accessory."""
+    ring_set = set(ring)
+    ring_blocks = [bc for bc in nx.biconnected_components(graph.subgraph(nodes)) if len(bc) > 2 and bc & ring_set]
+    rest = graph.subgraph(nodes - ring_set)
     out = []
     for part in sorted(nx.connected_components(rest), key=min):
+        if any(bc & part for bc in ring_blocks):
+            continue
         sub = rest.subgraph(part)
         tree = nx.maximum_spanning_tree(sub, weight="weight")
         if tree.number_of_edges() < sub.number_of_edges() and _ring(tree, sub) is not None:

@@ -18,7 +18,7 @@ import numpy as np
 
 from . import CREDIT
 from .io import read_model
-from .render import INTERACTION_ONE, draw, element_colours, save_svg
+from .render import INTERACTION_ONE, backbone_colours, chain_colors, draw, element_colours, save_svg
 from .route import route_loops
 from .style import Style
 
@@ -204,7 +204,7 @@ _APP = r"""
   document.getElementById('zout').onclick = () => zoom(1.3);
   document.getElementById('zfit').onclick = () => setView(full.slice());
   stage.addEventListener('dblclick', () => setView(full.slice()));
-  const MAX = 700, CUT = 8;
+  const MAX = 700, CUT = 8, NA_CUT = 12;
 
   // ---- topology: element groups by id
   const parts = {};  // element id -> [svg nodes]
@@ -235,7 +235,7 @@ _APP = r"""
 
   // ---- contact map
   const base = document.getElementById('map'), over = document.getElementById('map-over');
-  const hasMap = data.ca.length > 0;  // a nucleic-acid-only file has no protein residues: no map
+  const hasMap = data.ca.length > 0;
   if (!hasMap) document.getElementById('mappanel').hidden = true;
   const M = hasMap ? lib.matrix(data.ca, MAX) : { count: 0, size: 1, values: [] };
   [base, over].forEach(c => { c.width = M.count; c.height = M.count; });
@@ -252,6 +252,15 @@ _APP = r"""
     sctx.fillStyle = e.colour;
     sctx.fillRect(Math.floor(e.start / M.size), 0, Math.max(1, Math.ceil((e.end - e.start + 1) / M.size)), 1);
   });
+  for (let k = 0; k < data.residues.length; k++) {  // DNA/RNA nucleotides in their chain colour
+    const r = data.residues[k];
+    if (!r.na) continue;
+    let end = k;
+    while (end + 1 < data.residues.length && data.residues[end + 1].na && data.residues[end + 1].c === r.c && data.residues[end + 1].col === r.col) end++;
+    sctx.fillStyle = r.col || '#6a3d9a';
+    sctx.fillRect(Math.floor(k / M.size), 0, Math.max(1, Math.ceil((end - k + 1) / M.size)), 1);
+    k = end;
+  }
   const octx = over.getContext('2d');
   function mapOn(ranges, pair) {
     if (!hasMap) return;
@@ -278,8 +287,8 @@ _APP = r"""
   const LOOP = '#9aa3ad', PALE = '#dde2e7', LOOP_ON = '#4a4f57', HET = '#e69f00';
   const FOCUS_MS = 250;  // the glide onto a selection: Mol*'s own default, short enough to keep the reader's place
   function colourOfResidue(k) {
-    const e = data.residues[k].e;
-    return e ? idx.byElement[e].colour : LOOP;
+    const r = data.residues[k];
+    return r.e ? idx.byElement[r.e].colour : (r.col || LOOP);
   }
   function runs(residues) {  // contiguous stretches of one chain and one colour, for range-based selections
     const ks = residues.slice().sort((a, b) => a - b), out = [];
@@ -440,20 +449,46 @@ _APP = r"""
     }
     if (item.type === 'chain') {
       const ks = lib.chainResidues(data, item.chain);
-      const keys = Object.keys(parts).filter(k => k.replace(/^loop /, '').startsWith(item.chain + ':'));
+      const isNa = ks.length > 0 && ks.every(k => data.residues[k].na);
+      let keys = Object.keys(parts).filter(k => k.replace(/^loop /, '').startsWith(item.chain + ':'));
+      if (isNa) {
+        const naKeys = data.links.nucleics.filter(x => (x.het || []).some(h => h[0] === item.chain)).map(x => 'nucleic ' + x.key);
+        keys = keys.concat(naKeys);
+        return { keys, chain: item.chain, residues: ks, label: 'chain ' + item.chain,
+                 text: 'chain ' + item.chain + ' — ' + ks.length + ' nucleotides' };
+      }
       const n = data.elements.filter(e => e.chain === item.chain).length;
       return { keys, chain: item.chain, residues: ks, label: 'chain ' + item.chain,
                text: 'chain ' + item.chain + ' — ' + ks.length + ' residues, ' + n + ' helices and strands' };
     }
     if (item.type === 'pair') {
       const d = lib.distance(data.ca, item.i, item.j);
-      return { keys: [lib.elementAt(data, item.i), lib.elementAt(data, item.j)].filter(Boolean), pair: [item.i, item.j],
+      const cut = (data.residues[item.i].na || data.residues[item.j].na) ? NA_CUT : CUT;
+      const svgKey = k => { const r = data.residues[k]; return r.e || (r.nk ? 'nucleic ' + r.nk : null); };
+      const keys = Array.from(new Set([svgKey(item.i), svgKey(item.j)].filter(Boolean)));
+      return { keys, pair: [item.i, item.j],
                residues: [item.i, item.j], label: name(item.i) + '·' + name(item.j),
-               text: name(item.i) + ' · ' + name(item.j) + ' — ' + d.toFixed(1) + ' Å' + (d <= CUT ? ' (contact)' : '') };
+               text: name(item.i) + ' · ' + name(item.j) + ' — ' + d.toFixed(1) + ' Å' + (d <= cut ? ' (contact)' : '') };
     }
-    if (item.type === 'cell') {  // a click on the map: the whole element of each residue, or the nearest one along its chain
+    if (item.type === 'cell') {  // a click on the map: the whole element (or NA stem/run) of each residue
       const d = lib.distance(data.ca, item.i, item.j), keys = [], res = new Set(), names = [];
+      const cut = (data.residues[item.i].na || data.residues[item.j].na) ? NA_CUT : CUT;
       [item.i, item.j].forEach(k => {
+        const r = data.residues[k];
+        if (r.na) {
+          const nk = r.nk ? 'nucleic ' + r.nk : null;
+          if (!nk) {
+            if (!res.has(k)) names.push(name(k));
+            res.add(k);
+            return;
+          }
+          if (keys.includes(nk)) return;
+          keys.push(nk);
+          const nx = data.links.nucleics.find(x => x.key === r.nk);
+          (nx && nx.nts && nx.nts.length ? nx.nts : [k]).forEach(x => res.add(x));
+          names.push(nx ? nx.text.split(' · ')[0] : name(k));
+          return;
+        }
         const id = lib.nearestElement(data, k);
         if (!id) {  // a chain with no helix or strand: the residue itself
           if (!res.has(k)) names.push(name(k) + ' (loop)');
@@ -468,7 +503,7 @@ _APP = r"""
       });
       return { keys, residues: Array.from(res), pair: [item.i, item.j], label: names.join('·'),
                text: names.join(' · ') + ' — from ' + name(item.i) + ' · ' + name(item.j) + ', ' + d.toFixed(1) + ' Å'
-                     + (d <= CUT ? ' (contact)' : '') };
+                     + (d <= cut ? ' (contact)' : '') };
     }
     if (item.type === 'bead') {  // a nucleotide the protein touches: who touches it, and how closely
       const x = item.mark ? data.beads.marks[item.mark] : data.beads.chains[item.chain][item.idx];
@@ -482,27 +517,30 @@ _APP = r"""
       const list = data.links[item.type === 'disulfide' ? 'disulfides' : item.type + 's'];
       const x = list.find(d => d.key === item.key);
       const keys = [item.type + ' ' + item.key].concat(x.residues.map(k => data.residues[k].e).filter(Boolean));
-      return { keys: ['ligand', 'nucleic'].includes(item.type) ? [keys[0]] : keys, residues: x.residues, het: x.het || [],
+      return { keys: ['ligand', 'nucleic'].includes(item.type) ? [keys[0]] : keys, residues: x.residues,
+               mapRes: item.type === 'nucleic' ? (x.residues || []).concat(x.nts || []) : null, het: x.het || [],
                label: item.type === 'ligand' ? x.text.split(',')[0] : item.type === 'nucleic' ? x.text.split(' · ')[0] : item.type,
                text: x.text };
     }
-    return { keys: [], residues: [item.k], label: name(item.k), text: name(item.k) + ' (loop)' };
+    return { keys: [], residues: [item.k], label: name(item.k), text: name(item.k) + (data.residues[item.k].na ? '' : ' (loop)') };
   }
   let pinned = [], hovered = null, shiftDown = false;
-  function gather(states) {  // the union of some selections: figure keys, residues, het groups, a map pair
-    const keys = new Set(), res = new Set();
+  function gather(states) {  // the union of some selections: figure keys, residues, map residues, het groups, a map pair
+    const keys = new Set(), res = new Set(), mapRes = new Set();
     let pair = null;
     const het = [];
-    states.forEach(st => { st.keys.forEach(k => keys.add(k)); st.residues.forEach(k => res.add(k)); if (st.pair) pair = st.pair;
+    states.forEach(st => { st.keys.forEach(k => keys.add(k)); st.residues.forEach(k => res.add(k));
+                           (st.mapRes || st.residues).forEach(k => mapRes.add(k));
+                           if (st.pair) pair = st.pair;
                            (st.het || []).forEach(h => het.push(h)); });
-    return { keys: Array.from(keys), res: Array.from(res), het, pair };
+    return { keys: Array.from(keys), res: Array.from(res), mapRes: Array.from(mapRes), het, pair };
   }
   function render() {
     const items = hovered ? pinned.concat([hovered]) : pinned, states = items.map(stateOf);
-    const { keys, res, het, pair } = gather(states);
+    const { keys, res, mapRes, het, pair } = gather(states);
     svgOn(keys);
     states.forEach(st => { if (st.chain) (chainParts[st.chain] || []).forEach(n => n.classList.add('on')); });
-    mapOn(runsOf(res), pair);
+    mapOn(runsOf(mapRes), pair);
     molOn(res, het);
     let text = info.dataset.idle;
     if (states.length === 1) text = states[0].text;
@@ -586,7 +624,12 @@ _APP = r"""
   // a hover shows the residue pair; a click selects the whole elements the two residues belong to (or lie nearest)
   over.addEventListener('click', ev => { const p = pairAt(ev); pick({ type: 'cell', i: p.i, j: p.j }, ev.shiftKey, true); });
 
-  const residueItem = k => (data.residues[k].e ? { type: 'element', id: data.residues[k].e } : { type: 'residue', k });
+  const residueItem = k => {
+    const r = data.residues[k];
+    if (r.e) return { type: 'element', id: r.e };
+    if (r.na && r.nk) return { type: 'nucleic', key: r.nk };
+    return { type: 'residue', k };
+  };
   hooks.hover = k => hover(residueItem(k));  // the 3D model
   hooks.leave = unhover;
   hooks.click = k => pick(residueItem(k), shiftDown);
@@ -713,9 +756,9 @@ def _component_type(name: str) -> str:
     return "non-polymer"
 
 
-def _nucleics(layout) -> list[dict]:
+def _nucleics(layout, nt_index: dict[tuple[int, int], int] | None = None) -> list[dict]:
     """Stems (a bent duplex drawn as a curve: one, curve:<n>) and single-stranded stretches as drawn: their nucleotides
-    (for the 3D view) and the protein residues touching them."""
+    (for the 3D view and contact map) and the protein residues touching them."""
     na = layout.nucleic
     if na is None:
         return []
@@ -732,7 +775,10 @@ def _nucleics(layout) -> list[dict]:
     def entry(key, nts, text):
         labels = [na.strands[s].labels[i] for s, i in nts]
         residues = sorted({r for x in nts for r in toucher.get(x, ())})
-        return {"key": key, "residues": residues, "het": [[lab.chain, lab.seq] for lab in labels], "text": text}
+        item = {"key": key, "residues": residues, "het": [[lab.chain, lab.seq] for lab in labels], "text": text}
+        if nt_index:
+            item["nts"] = [nt_index[x] for x in nts if x in nt_index]
+        return item
 
     out = []
     curves = getattr(layout, "na_curves", None) or []  # a bent duplex drawn as one curve: one entry, not its pieces
@@ -757,13 +803,60 @@ def _nucleics(layout) -> list[dict]:
     return out
 
 
-def _links(layout, loops, sses, bb, look) -> dict:
+def _nucleic_residues(
+    layout, look: Style, sses, start: int
+) -> tuple[list[dict], list[list[float]], dict[tuple[int, int], int]]:
+    """Nucleotides appended to the contact map after protein residues: each with its C1' coordinates, its drawn
+    nucleic SVG key (stem:<k>, curve:<n>, run:<n>) and its chain colour."""
+    na = layout.nucleic
+    if na is None or not na.strands:
+        return [], [], {}
+    from .na_curve import on_curves
+
+    hidden = on_curves(layout)
+    nk: dict[tuple[int, int], str] = {}
+    for k, d in enumerate(layout.stems):
+        if k not in hidden:
+            for key in d.axial:
+                nk[key] = f"stem:{k}"
+    for n, c in enumerate(getattr(layout, "na_curves", None) or []):
+        for key in c.at:
+            nk[key] = f"curve:{n}"
+    for n, p in enumerate(layout.na_paths):
+        for i in p.nts:
+            nk.setdefault((p.strand, i), f"run:{n}")
+    protein = list(dict.fromkeys(s.chain for s in sses))
+    na_cols, _ = backbone_colours(layout, protein, look, chain_colors(protein, look.palette))
+    rows, coords, nt_index = [], [], {}
+    k = start
+    for s, st in enumerate(na.strands):
+        col = na_cols.get(st.chain, look.rna_color if st.rna else look.dna_color).lower()
+        for i, lab in enumerate(st.labels):
+            nt_index[(s, i)] = k
+            rows.append(
+                {
+                    "c": lab.chain,
+                    "n": lab.seq,
+                    "i": lab.icode,
+                    "r": lab.name,
+                    "e": None,
+                    "na": 1,
+                    "nk": nk.get((s, i)),
+                    "col": col,
+                }
+            )
+            coords.append(np.round(st.c1[i], 2).tolist())
+            k += 1
+    return rows, coords, nt_index
+
+
+def _links(layout, loops, sses, bb, look, nt_index: dict[tuple[int, int], int] | None = None) -> dict:
     """Disulfides, glycans and ligands as drawn, each with its protein residues (Backbone indices) and, for
     glycans and ligands, their own residues (chain, number) for the 3D view."""
     from .render import ligand_marks
 
     links = layout.links
-    out = {"disulfides": [], "glycans": [], "ligands": [], "features": [], "nucleics": _nucleics(layout)}
+    out = {"disulfides": [], "glycans": [], "ligands": [], "features": [], "nucleics": _nucleics(layout, nt_index)}
     if links is None and getattr(layout, "uniprot", None) is None:
         return out
     shown = lambda r: not layout.partial or layout.res_chain[r] not in layout.partial  # noqa: E731
@@ -933,10 +1026,12 @@ def build_page(
     if provenance_out is not None:
         provenance_out.extend(dict(i) for i in getattr(fig, "foldmap_provenance", []))
     colours, _ = element_colours(layout, sses, look)
+    prot_res = _residues(bb, sses)
+    na_res, na_c1, nt_index = _nucleic_residues(layout, look, sses, len(prot_res))
     data = {
         "title": title or Path(path).stem,
-        "residues": _residues(bb, sses),
-        "ca": np.round(bb.ca, 2).tolist(),
+        "residues": prot_res + na_res,
+        "ca": np.round(bb.ca, 2).tolist() + na_c1,
         "elements": [
             {
                 "id": s.id,
@@ -954,22 +1049,40 @@ def build_page(
         ],
         "model": _model_cif(path, "", layout.page_axes, layout.page_centre, model),
         "viewer": viewer,
-        "links": _links(layout, loops, sses, bb, look),
+        "links": _links(layout, loops, sses, bb, look, nt_index),
         "beads": _beads(fig, layout, bb, model),
         "interactions": _interactions(fig),
     }
     blob = _script_json(data)
     name = html.escape(data["title"])
-    n_res, n_el = len(data["residues"]), len(data["elements"])
-    nucleic = layout.nucleic.strands if layout.nucleic is not None else []
-    n_nt = sum(len(st.labels) for st in nucleic)
-    chains = len({r["c"] for r in data["residues"]} | {lab.chain for st in nucleic for lab in st.labels})
+    n_res, n_el = len(prot_res), len(data["elements"])
+    n_nt = len(na_res)
+    chains = len({r["c"] for r in data["residues"]})
     counts = " · ".join(
         [f"{chains} chain{'s' if chains != 1 else ''}"]
         + ([f"{n_res} residues"] if n_res or not n_nt else [])
         + ([f"{n_nt} nt"] if n_nt else [])
         + ([f"{n_el} helices and strands"] if n_el or not n_nt else [])
     )
+    if n_res and n_nt:
+        map_title = "Contact map · CA / C1′ distance"
+        map_legend = (
+            "Dark: in contact (under 8 Å CA, 12 Å C1′) · pale: 30 Å or more · "
+            "strip: elements and strands in figure colours."
+        )
+        idle_hint = (
+            "Hover a helix, strand, loop or nucleic acid in the topology, a cell of the contact map, or an atom in 3D."
+        )
+    elif n_nt:
+        map_title = "Contact map · C1′–C1′ distance"
+        map_legend = (
+            "Dark: in contact (under 12 Å, base pairs 9–12 Å) · pale: 30 Å or more · strip: strands in figure colours."
+        )
+        idle_hint = "Hover a stem or strand in the topology, a cell of the contact map, or an atom in 3D."
+    else:
+        map_title = "Contact map · CA–CA distance"
+        map_legend = "Dark: in contact (under 8 Å) · pale: 30 Å or more · strip: elements in figure colours."
+        idle_hint = "Hover a helix, strand or loop in the topology, a cell of the contact map, or an atom in 3D."
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{name} · topology explorer</title>
@@ -985,13 +1098,13 @@ same residues light up in all three views · click an element to keep it lit</p>
   <div class="side">
     <section class="panel" id="molpanel"><h2>3D model <span class="tools"><button id="molreset" title="show the whole
       model">reset view</button></span></h2><div id="mol"></div></section>
-    <section class="panel" id="mappanel"><h2>Contact map · CA–CA distance</h2>
+    <section class="panel" id="mappanel"><h2>{map_title}</h2>
       <div class="mapwrap"><div class="map"><canvas id="map"></canvas><canvas id="map-over"></canvas></div>
       <canvas id="strip"></canvas></div>
-      <p class="legend">Dark: in contact (under 8 Å) · pale: 30 Å or more · strip: elements in figure colours.</p></section>
+      <p class="legend">{map_legend}</p></section>
   </div>
 </main>
-<div id="info">Hover a helix, strand or loop in the topology, a cell of the contact map, or an atom in 3D.</div>
+<div id="info">{idle_hint}</div>
 <footer id="credit">{_CREDIT_HTML}</footer>
 <script type="application/json" id="topo-data">{blob}</script>
 <script id="topo-lib">{_LIB}</script>
