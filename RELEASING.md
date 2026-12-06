@@ -1,9 +1,20 @@
 # Releasing foldmap
 
+## One-time setup (done once per repository)
+
+- **PyPI**: on pypi.org, *Your account → Publishing → Add a new pending publisher*: project `foldmap`, owner
+  `dzyla`, repository `foldmap`, workflow `release.yml`, environment `pypi`. Then set the repository variable:
+  `gh variable set PUBLISH_PYPI --body true`.
+- **Zenodo**: on zenodo.org, log in with GitHub, *Settings → GitHub*, switch `dzyla/foldmap` on. Zenodo reads
+  `.zenodo.json` and mints a DOI for every GitHub release created after that.
+
+## Each release
+
 A release is made by pushing a version tag. Do not publish a release from the GitHub web UI: the workflow creates
 the GitHub release itself, last, after every gate has passed (`.github/workflows/release.yml`).
 
-1. Set `foldmap.__version__` (`src/foldmap/__init__.py`) to the new version, commit it, and push to `main`. Wait for
+1. Set `foldmap.__version__` (`src/foldmap/__init__.py`), `CITATION.cff` and `.zenodo.json` to the new version, add
+   its entry to `CHANGELOG.md`, commit, and push to `main`. Wait for
    that commit's tests and determinism runs to pass.
 2. Tag that commit and push the tag:
 

@@ -11,7 +11,7 @@ AlphaFold model.**
 <https://dzyla.github.io/foldmap/>**
 
 ```bash
-pip install git+https://github.com/dzyla/foldmap.git
+pip install foldmap
 foldmap plot 1LMB -o lambda.svg
 ```
 
@@ -21,7 +21,7 @@ scale, DNA and RNA as stems and ladders beside the protein that holds them, with
 everything else. The same input always gives the same figure. It also draws the sequence with the secondary
 structure on top, alone or over a multiple sequence alignment.
 
-New in this version:
+New in 1.0 (all changes: [`CHANGELOG.md`](CHANGELOG.md)):
 
 - **DNA and RNA drawn as their fold**: stems, hairpins, pseudoknots and junctions, nucleosome DNA round its histones,
   contact beads checked against the file, protein–nucleic acid hydrogen bonds on request, new `bases` (base-coloured
@@ -158,13 +158,13 @@ The info bar lists what is selected and how many residues. The 3D model starts i
 ## Install
 
 ```bash
-pip install "foldmap @ git+https://github.com/dzyla/foldmap.git"              # command-line tool and Python package
-pip install "foldmap[app] @ git+https://github.com/dzyla/foldmap.git"         # + the Streamlit app
-pip install "foldmap[mcp] @ git+https://github.com/dzyla/foldmap.git"         # + the MCP server for AI agents
+pip install foldmap              # command-line tool and Python package
+pip install "foldmap[app]"       # + the Streamlit app
+pip install "foldmap[mcp]"       # + the MCP server for AI agents
 ```
 
-Python 3.11 or newer. From a clone: `pip install -e ".[dev,app,mcp]"`. (PyPI release coming: then simply
-`pip install foldmap`.)
+Python 3.11 or newer. The latest `main`: `pip install git+https://github.com/dzyla/foldmap.git`. From a clone:
+`pip install -e ".[dev,app,mcp]"`.
 
 ## Quick start
 

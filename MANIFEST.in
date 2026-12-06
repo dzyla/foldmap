@@ -1,4 +1,4 @@
-include CITATION.cff .zenodo.json
+include CITATION.cff .zenodo.json CHANGELOG.md
 graft tests
 graft scripts
 graft site

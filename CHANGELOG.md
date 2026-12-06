@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to foldmap. Versions follow [semantic versioning](https://semver.org); each release is archived
+on Zenodo with its own DOI.
+
+## 1.0.1 (2026-12-06)
+
+The release the foldmap preprint describes. Its validation (two disjoint samples of 10,000 unseen PDB entries) was
+run at this tag.
+
+- **Symmetry**: a partial symmetry take that would make two elements of one copy overlap is undone, so the copy keeps
+  its overlap-free shape (6BFT, 5H7X).
+- **Nucleic acids**: letters in crowded ribozyme junctions search an inner ring and clear forced tertiary ties
+  (9XRD, 9QU0); RNA-only entries no longer lock the contacts view; the modified-base N9 check and a tie-end text collision are fixed.
+- **Membranes**: two-fold membrane dimers no longer jam when their face rows are made symmetric (12XG).
+- **Helix bundles**: parallel helices joined by a crossover loop keep their 3D end-to-end distance as slack, so
+  four-helix bundles such as ferritin stay side by side (29XX, 7A4M). A symmetry copy's loop takes its root copy's
+  slack, so copies whose geometry differs by a fraction of an ångström are drawn alike (6JLN).
+- **Colour**: DNA and RNA chains get distinct per-chain colours by default; every `color_by` mode applies to them.
+- **Speed**: the dense layout energy reuses its sparse-gradient buffers (about 2× on 250+ element complexes, results
+  identical to the last bit).
+- **Packaging**: first release on PyPI (`pip install foldmap`); changelog added, and each GitHub release (and so its
+  Zenodo record) carries its section of it.
+
+Known issue: in the 8VWQ ribosome, one stem's first-pair numbers (block style) meet a single-strand run, a text
+collision that came with 1.0.0 (`test_block_numbers_keep_off_the_strands_leaving_their_stems_ends`, marked xfail).
+
+## 1.0.0 (2026-12-04)
+
+- Older PDB v2 RNA naming (`C1*`, `O3*`, `O1P`) is read.
+- Nucleic-acid contact maps (`C1′–C1′`, `CA–C1′`) in the interactive viewer.
+- New stem styles: `bases` (base-coloured half-rungs) and `beads` (circular nucleotide badges).
+- Stability classifier set to Production/Stable; documentation updated.
+
+## 0.2.0 (2026-10-28)
+
+The frozen release of the first validation campaign: random PDB samples, the nucleic-acid campaign, homologue maps,
+the constant inventory and the sensitivity analysis, all recorded under `docs/validation/`.
+
+## 0.1.0 (2026-10-12)
+
+First public release.

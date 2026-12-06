@@ -2338,6 +2338,13 @@ def _attract(
     springs = [(i, oi, j, oj) for i, oi, j, oj, _ in raw_springs]
     weight = [_W_SEQ] * len(springs)
     slack = [sl for _, _, _, _, sl in raw_springs]
+    if ties:  # a copy's loop takes its root copy's slack: copies differing by a fraction of an angstrom in 3D got
+        # different crossover slack (6JLN C and c: 2.95 and 2.99 page units) and were drawn 5 to 13 page units apart
+        root = {(i, j): sl for i, _, j, _, sl in raw_springs if i not in ties and j not in ties}
+        for k, (i, _, j, _, _) in enumerate(raw_springs):
+            if i in ties or j in ties:
+                key = (ties[i][0] if i in ties else i, ties[j][0] if j in ties else j)
+                slack[k] = root.get(key, slack[k])
     for i, oi, j, oj, w, sl in extra:  # nucleic-acid strands from stem to stem
         if i in held and j in held:
             continue

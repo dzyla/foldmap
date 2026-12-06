@@ -7,8 +7,8 @@ url: "https://github.com/dzyla/foldmap"
 authors:
   - family-names: Zyla
     given-names: Dawid
-version: 1.0.0
-date-released: 2026-12-04
+version: 1.0.1
+date-released: 2026-12-06
 license: AGPL-3.0-or-later
 keywords:
   - protein topology
