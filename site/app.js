@@ -234,28 +234,45 @@
       : t > .95 ? cur.title + ': the foldmap figure. Each element moved only as far as needed to clear the others, and every loop is routed.'
       : cur.title + ': moving elements out of each other’s way.';
   }
-  function play() {
+  // playback: a loop of hold (projection), move, hold (figure). Time runs only while the tab is visible and the
+  // figure on screen, measured from the frames actually drawn, so a tab opened in the background starts at the
+  // projection rather than jumping to its end. Reduced motion: no autoplay; Play still plays once on request.
+  const MOVE = 3200, HOLD0 = 1200, HOLD1 = 2800;
+  let looping = false, playing = false, clock = 0, last = null, visible = true;
+  function stop() { cancelAnimationFrame(raf); playing = false; looping = false; last = null; playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play from projection to figure'); }
+  function tick(now) {
+    if (!playing) return;
+    if (document.hidden || !visible) { last = null; raf = requestAnimationFrame(tick); return; }
+    if (last !== null) clock += Math.min(now - last, 100);  // never jump more than a frame's worth
+    last = now;
+    const cycle = HOLD0 + MOVE + HOLD1;
+    if (!looping && clock >= HOLD0 + MOVE) { slider.value = 1000; draw(1); stop(); return; }
+    const c = clock % cycle;
+    const t = c < HOLD0 ? 0 : Math.min(1, (c - HOLD0) / MOVE);
+    slider.value = Math.round(t * 1000); draw(t);
+    raf = requestAnimationFrame(tick);
+  }
+  function play(loop) {
     cancelAnimationFrame(raf);
-    if (reduce) { slider.value = 1000; draw(1); return; }
-    const from = slider.value >= 1000 ? 0 : slider.value / 1000, t0 = performance.now(), dur = 3200 * (1 - from);
-    const step = now => {
-      const t = Math.min(1, from + (now - t0) / 3200);
-      slider.value = Math.round(t * 1000); draw(t);
-      if (t < 1) raf = requestAnimationFrame(step);
-    };
-    if (dur > 0) raf = requestAnimationFrame(step);
+    const t = slider.value / 1000;
+    clock = t >= 1 ? 0 : HOLD0 + t * MOVE;
+    looping = !!loop; playing = true; last = null;
+    playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause');
+    raf = requestAnimationFrame(tick);
   }
   const morphChips = $('morph-chips');
   morphs.forEach(m => {
     const c = el('button', { className: 'chip', role: 'tab' }, [m.title, el('small', { textContent: m.id })]);
     c.dataset.id = m.id;
-    c.onclick = () => { cancelAnimationFrame(raf); slider.value = 0; setMorph(m); setTimeout(play, 350); };
+    c.onclick = () => { stop(); slider.value = 0; setMorph(m); if (!reduce) play(true); };
     morphChips.append(c);
   });
-  slider.oninput = () => { cancelAnimationFrame(raf); draw(slider.value / 1000); };
-  playBtn.onclick = () => { if (slider.value >= 1000) { slider.value = 0; draw(0); } play(); };
+  slider.oninput = () => { stop(); draw(slider.value / 1000); };
+  playBtn.onclick = () => { if (playing) { stop(); return; } play(!reduce); };
   if (morphs.length) {
     setMorph(morphs[0]);
-    if (reduce) { slider.value = 1000; draw(1); } else setTimeout(play, 900);
+    slider.value = 0; draw(0);
+    new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); }, { threshold: 0.3 }).observe($('morph'));
+    if (!reduce) play(true);
   } else $('morph').hidden = true;
 })();
