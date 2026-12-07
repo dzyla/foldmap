@@ -230,9 +230,9 @@
     cur.gEls.style.opacity = 1 - fig; cur.gLab.style.opacity = 1 - fig;
     mimg.style.opacity = fig;
     $('morph-label').textContent = t < .05
-      ? cur.title + ': each element where the 3D structure puts it, seen through the frame foldmap chose. They overlap.'
-      : t > .95 ? cur.title + ': the foldmap figure. Each element moved only as far as needed to clear the others, and every loop is routed.'
-      : cur.title + ': moving elements out of each other’s way.';
+      ? cur.title + ' (' + cur.id + '): element axes projected from the 3D structure, with the Cα trace.'
+      : t > .95 ? cur.title + ' (' + cur.id + '): final layout, with routed loops.'
+      : cur.title + ' (' + cur.id + '): layout, overlaps being removed.';
   }
   // playback: a loop of hold (projection), move, hold (figure). Time runs only while the tab is visible and the
   // figure on screen, measured from the frames actually drawn, so a tab opened in the background starts at the

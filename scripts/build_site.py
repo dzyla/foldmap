@@ -36,7 +36,7 @@ THEME_NOTES = {
     "publication": "The default: bold fills, coiled-ribbon helices with depth shading, orthogonal loops.",
     "journal": "Muted palette, thinner lines and smaller text, sized for a journal column.",
     "print": "Greyscale with pale fills: reads well in black-and-white print.",
-    "minimal": "Outlines only, no shading: the cleanest possible map.",
+    "minimal": "Outlines only, no shading.",
     "presentation": "Glossy helices, curved loops and large text for slides.",
     "cartoon": "Bright palette, glossy helices and curved loops.",
     "richardson": "Coloured by element type, after Jane Richardson's ribbon drawings.",
@@ -80,7 +80,7 @@ MODES = [
     (
         "filaments",
         "Filaments and large assemblies",
-        "Filaments, cages and big complexes are drawn one subunit at a time, together with the neighbours' strands "
+        "Filaments, cages and large complexes are drawn one subunit at a time, together with the neighbours' strands "
         "and helices that complete its fold (grey, primed). --focus none draws everything.",
         "6Y7S.cif",
         [
@@ -232,7 +232,7 @@ SHOWCASE = [
     ),
     (
         "1LMB",
-        "λ repressor dimer on its operator, with protein–DNA hydrogen bonds.",
+        "λ repressor dimer bound to its operator, with protein–DNA hydrogen bonds.",
         "1LMB.cif",
         "publication",
         ["hbonds=na", "hbond_max=16"],
@@ -241,7 +241,7 @@ SHOWCASE = [
     ),
     (
         "1C3W",
-        "Bacteriorhodopsin trimer: helices across the bilayer found from the structure.",
+        "Bacteriorhodopsin trimer with the membrane boundaries estimated from the structure.",
         "1C3W.cif",
         "publication",
         [],
@@ -250,7 +250,7 @@ SHOWCASE = [
     ),
     (
         "7A4M",
-        "One of the 24 subunits of apoferritin, with the neighbours' helices that pack against it.",
+        "One of the 24 subunits of apoferritin, with the helices of neighbouring subunits that pack against it.",
         "assemblies/7A4M.cif",
         "publication",
         [],
@@ -259,7 +259,7 @@ SHOWCASE = [
     ),
     (
         "1EHZ",
-        "tRNA-Phe as nucleotide beads coloured 5′ to 3′: the L shape of the molecule, not a cloverleaf.",
+        "tRNA-Phe, nucleotides as beads coloured 5′ to 3′; the layout follows the L-shaped tertiary structure.",
         "na/1EHZ.cif.gz",
         "publication",
         ["na_style=beads", "color_by=sequence"],
@@ -268,7 +268,7 @@ SHOWCASE = [
     ),
     (
         "6ZS5",
-        "Fab–antigen complex with its disulfides and N-glycans in SNFG symbols.",
+        "Fab–antigen complex, with disulfides and N-glycans (SNFG symbols).",
         "6ZS5.cif",
         "publication",
         [],
@@ -392,6 +392,7 @@ def _validation() -> dict:
         "dssp_mean": f"{100 * np.mean(prot):.2f}",
         "na_f1": f"{np.median(na):.2f}",
         "na_n": f"{len(na):,}",
+        "trio": f"{len(trio):,}",
     }
 
 

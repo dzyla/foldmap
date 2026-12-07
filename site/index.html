@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foldmap: topology diagrams projected from the 3D structure</title>
-<meta name="description" content="foldmap draws topology diagrams of proteins, DNA and RNA and their assemblies from a PDB ID, an mmCIF file or an AlphaFold model. Each element is placed where the 3D structure puts it. Tested on 20,000 PDB entries.">
+<meta name="description" content="foldmap draws topology diagrams of proteins, DNA and RNA and their assemblies from a PDB ID, an mmCIF file or an AlphaFold model. Elements are placed at their projected 3D positions. Validated on 20,000 random PDB entries.">
 <meta property="og:title" content="foldmap: topology diagrams projected from the 3D structure">
-<meta property="og:description" content="Proteins, DNA and RNA, membranes, ligands and symmetry in one figure, laid out from the 3D structure. Web app, command line, Python and MCP.">
+<meta property="og:description" content="Topology diagrams of proteins, nucleic acids and their complexes, laid out from the 3D structure. Web app, command line, Python API and MCP server.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%223%22 y=%221%22 width=%224%22 height=%2214%22 rx=%222%22 fill=%22%230072b2%22/%3E%3Cpath d=%22M10 15V6H8l4-5 4 5h-2v9z%22 fill=%22%23e69f00%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
@@ -17,12 +17,12 @@
   <a class="brand" href="#top">fold<span>map</span></a>
   <nav>
     <a href="#evidence">Validation</a>
-    <a href="#assemblies">Assemblies</a>
+    <a href="#assemblies">Complexes</a>
     <a href="#themes">Themes</a>
-    <a href="#modes">Modes</a>
-    <a href="#explore">Explore</a>
-    <a href="#how">How it works</a>
-    <a href="#use">Use it</a>
+    <a href="#modes">Structure types</a>
+    <a href="#explore">Viewer</a>
+    <a href="#how">Method</a>
+    <a href="#use">Install</a>
     <a href="#cite">Cite</a>
     <a href="https://foldmap.streamlit.app">App</a>
     <a class="gh" href="https://github.com/dzyla/foldmap">GitHub</a>
@@ -33,17 +33,18 @@
 <main id="top">
 <section class="hero">
   <div class="hero-text">
-    <p class="kicker">Version {{VERSION}}, free and open source</p>
-    <h1>Topology diagrams, projected from the 3D structure.</h1>
-    <p class="lede">foldmap puts every helix and strand where the structure puts it, then moves each one only as far
-      as the figure needs to stay readable. Proteins, DNA and RNA, membranes, ligands and symmetry copies go into one
-      figure, from a PDB ID, an mmCIF file or an AlphaFold model.</p>
+    <p class="kicker">Version {{VERSION}}, open source (AGPL-3.0)</p>
+    <h1>Topology diagrams from 3D structures</h1>
+    <p class="lede">foldmap draws a topology diagram from a PDB or mmCIF file, a PDB ID or an AlphaFold model.
+      Secondary-structure elements are placed at their projected 3D positions and displaced only as far as needed to
+      remove overlaps; loops are then routed between them. Protein, DNA and RNA chains, ligands, glycans, membranes and
+      symmetry-related copies are drawn in the same figure.</p>
     <div class="install"><code id="install">pip install foldmap</code>
       <button class="copy" data-copy="install" aria-label="Copy install command">copy</button></div>
     <div class="install"><code id="first">foldmap plot 2LZM -o lysozyme.svg</code>
       <button class="copy" data-copy="first" aria-label="Copy command">copy</button></div>
-    <div class="cta"><a class="btn primary" href="https://foldmap.streamlit.app">Open the web app</a>
-      <a class="btn" href="https://github.com/dzyla/foldmap">Source on GitHub</a></div>
+    <div class="cta"><a class="btn primary" href="https://foldmap.streamlit.app">Web app</a>
+      <a class="btn" href="https://github.com/dzyla/foldmap">Source code</a></div>
   </div>
   <figure class="morph" id="morph">
     <div class="morph-stage">
@@ -54,7 +55,7 @@
       <label class="scrub"><span class="visually-hidden">From projection to figure</span>
         <input id="morph-t" type="range" min="0" max="1000" value="0"></label>
     </div>
-    <div class="morph-ends"><span>3D projection</span><span>foldmap figure</span></div>
+    <div class="morph-ends"><span>Projection</span><span>Layout</span></div>
     <figcaption id="morph-label"></figcaption>
     <div class="chips small" id="morph-chips" role="tablist" aria-label="Structure"></div>
   </figure>
@@ -62,41 +63,41 @@
 
 <section id="evidence" class="evidence">
   <div class="evidence-text">
-    <h2>Tested on 20,000 PDB entries it had never seen</h2>
-    <p>Two random samples of 10,000 entries, drawn from the whole PDB after excluding every structure used in
-      development, were run once with the released version (<span data-v="version"></span>, commit
-      <code data-v="commit"></code>) and default settings. The second sample was held out from all work on the code.</p>
-    <p>Every figure is checked against its structure: overlaps, text collisions, sheet and barrel pairing, residue
-      marks. The rank correlation between element distances in 3D and on the page measures how much of the
-      arrangement survives.</p>
-    <p class="links"><a href="https://github.com/dzyla/foldmap/tree/main/docs/validation/unseen20k">Per-entry
-      results and sample lists</a></p>
+    <h2>Validation</h2>
+    <p>foldmap <span data-v="version"></span> (commit <code data-v="commit"></code>) was run with default settings on
+      two disjoint random samples of 10,000 PDB entries, excluding all entries used during development. Sample 2 was
+      drawn after the last code change made in response to sample 1 and was not used for development.</p>
+    <p>Each figure is checked for overlapping elements, colliding text, the pairing of sheets and barrels, and the
+      placement of residue marks. Layout fidelity is measured as Spearman's ρ between all pairwise element-centroid
+      distances in 3D and in the figure.</p>
+    <p class="links"><a href="https://github.com/dzyla/foldmap/tree/main/docs/validation/unseen20k">Sample
+      lists, per-entry results and validation script</a></p>
   </div>
   <table class="results" aria-label="Validation results">
     <tbody>
       <tr><th scope="row">Entries drawn within 90 s</th><td><span data-v="drawn"></span>%</td>
-        <td class="muted">of <span data-v="attempted"></span> with a full backbone, <span data-v="errors"></span> errors</td></tr>
-      <tr><th scope="row">Figures with no overlapping elements</th><td><span data-v="no_overlap"></span>%</td>
-        <td class="muted">held-out sample</td></tr>
-      <tr><th scope="row">Figures with no colliding text</th><td><span data-v="no_text_collision"></span>%</td>
-        <td class="muted">held-out sample</td></tr>
-      <tr><th scope="row">Time per figure</th><td><span data-v="median_s"></span> s</td>
-        <td class="muted">median, one CPU core</td></tr>
-      <tr><th scope="row">Secondary structure agreeing with mkdssp</th><td><span data-v="dssp_mean"></span>%</td>
-        <td class="muted">of residues, on average</td></tr>
-      <tr><th scope="row">Base pairs agreeing with RNApolis</th><td>F1 <span data-v="na_f1"></span></td>
-        <td class="muted">median, <span data-v="na_n"></span> nucleic-acid entries</td></tr>
+        <td class="muted">of <span data-v="attempted"></span> with a complete backbone; <span data-v="errors"></span> errors</td></tr>
+      <tr><th scope="row">Figures without element overlaps</th><td><span data-v="no_overlap"></span>%</td>
+        <td class="muted">sample 2</td></tr>
+      <tr><th scope="row">Figures without text collisions</th><td><span data-v="no_text_collision"></span>%</td>
+        <td class="muted">sample 2</td></tr>
+      <tr><th scope="row">Run time per entry</th><td><span data-v="median_s"></span> s</td>
+        <td class="muted">median, single core</td></tr>
+      <tr><th scope="row">Secondary-structure agreement with mkdssp</th><td><span data-v="dssp_mean"></span>%</td>
+        <td class="muted">per residue, mean</td></tr>
+      <tr><th scope="row">Canonical base-pair agreement with RNApolis</th><td>F1 <span data-v="na_f1"></span></td>
+        <td class="muted">median, <span data-v="na_n"></span> entries with nucleic acids</td></tr>
     </tbody>
   </table>
   <figure class="rho" aria-label="Rank correlation between 3D and 2D element distances">
-    <figcaption>How much of the 3D arrangement each drawing keeps
-      <span class="muted">(median Spearman ρ between element distances in 3D and on the page)</span></figcaption>
+    <figcaption>Spearman ρ between 3D and 2D element distances
+      <span class="muted">(median over <span data-v="trio"></span> entries with at least three elements)</span></figcaption>
     <div class="rho-axis">
-      <div class="rho-row"><span class="rho-name">Elements in sequence order on a line</span>
+      <div class="rho-row"><span class="rho-name">Sequence-ordered line</span>
         <span class="rho-track"><span class="rho-dot seq" data-rho="rho_sequence"></span></span><span class="rho-val" data-v="rho_sequence"></span></div>
-      <div class="rho-row strong"><span class="rho-name">foldmap figure</span>
+      <div class="rho-row strong"><span class="rho-name">foldmap layout</span>
         <span class="rho-track"><span class="rho-dot fig" data-rho="rho_figure"></span></span><span class="rho-val" data-v="rho_figure"></span></div>
-      <div class="rho-row"><span class="rho-name">Raw 3D projection (overlapping)</span>
+      <div class="rho-row"><span class="rho-name">Projection before layout</span>
         <span class="rho-track"><span class="rho-dot proj" data-rho="rho_projection"></span></span><span class="rho-val" data-v="rho_projection"></span></div>
       <div class="rho-scale"><span class="rho-ticks"><span style="left:0">0</span><span style="left:50%">0.5</span><span style="left:100%">1</span></span></div>
     </div>
@@ -105,19 +106,19 @@
 
 <section id="assemblies" class="band">
   <div class="section-head">
-    <h2>The whole assembly in one figure</h2>
-    <p>The same projection works for complexes, which is where drawing by hand takes longest. DNA is cut into
-      straight duplex segments where its axis turns, membranes are found from the structure, and large symmetric
-      assemblies are drawn as one subunit with the parts of its neighbours that complete its fold.</p>
+    <h2>Complexes and assemblies</h2>
+    <p>DNA duplexes are divided into straight segments where the helix axis bends. Membrane boundaries are estimated
+      from the structure. For large symmetric assemblies one subunit is drawn, together with the elements of
+      neighbouring subunits that pair or pack with it.</p>
   </div>
   <div class="showcase" id="showcase"></div>
 </section>
 
 <section id="themes" class="band">
   <div class="section-head">
-    <h2>One structure, sixteen looks</h2>
-    <p>Themes change only how things are drawn, never where. Pick a structure and a theme: every figure below
-      was drawn by foldmap from the PDB file.</p>
+    <h2>Themes</h2>
+    <p>A theme sets colours, line weights and the rendering of helices; element positions do not change. All
+      figures were generated by foldmap from the deposited coordinates.</p>
   </div>
   <div class="chips" id="structure-chips" role="tablist" aria-label="Structure"></div>
   <div class="playground">
@@ -137,9 +138,9 @@
 
 <section id="modes">
   <div class="section-head">
-    <h2>Built for real structures</h2>
-    <p>Assemblies, filaments, membranes, DNA, AlphaFold models, alignments, ligands: each handled with the
-      biology in mind.</p>
+    <h2>Structure types</h2>
+    <p>Symmetric assemblies, filaments, membrane proteins, protein–DNA complexes, AlphaFold models, conservation
+      from an alignment, domains, ligands and UniProt annotation.</p>
   </div>
   <div class="tabs" id="mode-tabs" role="tablist" aria-label="Mode"></div>
   <div class="mode" id="mode-body"></div>
@@ -148,17 +149,17 @@
 <section id="sequence" class="band">
   <div class="section-head">
     <h2>Sequence and alignment views</h2>
-    <p>The same labels and colours as the topology, drawn over the sequence, or over a whole alignment with the
-      structure following its reference row, ESPript-style.</p>
+    <p>The secondary structure over the sequence, with the labels and colours of the topology diagram, or over a
+      multiple sequence alignment in the style of ESPript.</p>
   </div>
   <div class="sequence-grid" id="sequence-grid"></div>
 </section>
 
 <section id="explore">
   <div class="section-head">
-    <h2>Explore it live</h2>
+    <h2>Interactive viewer</h2>
     <p><code>foldmap interactive</code> writes one HTML page linking the topology, the 3D model (Mol*) and a contact
-      map. Hover anything; click to select (shift-click adds); click a chain in the legend to select it.</p>
+      map. Selecting an element, residue or map cell highlights it in all three views.</p>
   </div>
   <div class="chips" id="explorer-chips"></div>
   <div class="explorer-frame">
@@ -169,25 +170,25 @@
 
 <section id="how" class="band">
   <div class="section-head">
-    <h2>How a diagram is made</h2>
-    <p>Every figure, from the command line, the app or an AI agent, goes through the same eight steps.</p>
+    <h2>Method</h2>
+    <p>The command line, web app, Python API and MCP server all use the same eight steps.</p>
   </div>
   <ol class="steps">
     <li><h3>Read</h3><p>gemmi reads the file, or the one downloaded for a PDB ID or UniProt accession; biological assemblies are built from its operators.</p></li>
     <li><h3>Secondary structure</h3><p>A DSSP implementation, checked residue by residue against mkdssp 3.1.2, finds backbone hydrogen bonds and calls α-, 3₁₀- and π-helices, strands with bulges, and turns (no bends: with mkdssp's bends read as none, 268,834 of 268,835 residues of 96 random PDB entries agree).</p></li>
     <li><h3>Sheets</h3><p>Strands joined by H-bond ladders form sheets; order and direction come from the ladders; closed barrels are recognised.</p></li>
     <li><h3>Context</h3><p>Symmetry from superposing chains that are copies (90% of the shorter sequence matched); disulfides, glycans and ligands from the atoms; the membrane estimated on request (a slab slid along the long elements' axis, no tilt search).</p></li>
-    <li><h3>Projection</h3><p>3D is turned into the page: dominant direction up, assemblies unrolled around their axis, DNA complexes around the DNA. Never mirrored.</p></li>
-    <li><h3>Layout</h3><p>One energy is minimised: springs to projected positions, short loops, contacts and disulfides pulling together, no overlaps.</p></li>
+    <li><h3>Projection</h3><p>Element positions are projected onto the page through a frame chosen for the architecture: the dominant direction vertical, rings and filaments unrolled about their axis, protein–DNA complexes about the DNA. Handedness is preserved.</p></li>
+    <li><h3>Layout</h3><p>A single energy is minimised: springs to the projected positions, loop and contact terms, and an overlap penalty raised in stages.</p></li>
     <li><h3>Loops</h3><p>Each loop is routed on a grid by A* search: orthogonal lines around elements and labels.</p></li>
     <li><h3>Draw</h3><p>Elements to scale, then loops, annotations and legend; SVG keeps text as text for editing.</p></li>
   </ol>
-  <p class="note">Steps 1–7 depend only on the structure, step 8 on the theme: restyling never moves anything.</p>
+  <p class="note">Steps 1–7 depend only on the structure and step 8 only on the theme, so a change of theme does not move any element.</p>
 </section>
 
 <section id="use">
   <div class="section-head">
-    <h2>Use it your way</h2>
+    <h2>Installation and interfaces</h2>
   </div>
   <div class="cards">
     <article class="card">
@@ -200,15 +201,14 @@ foldmap interactive 8UTF -o explorer.html</code></pre>
     </article>
     <article class="card">
       <h3>App</h3>
-      <p>Try it online at <a href="https://foldmap.streamlit.app">foldmap.streamlit.app</a>, or run locally: load a
-        PDB ID or file, pick a style from previews of your structure, tune every option, download SVG, PNG, PDF and
-        layout files.</p>
+      <p>Available at <a href="https://foldmap.streamlit.app">foldmap.streamlit.app</a> or locally. Load a PDB ID or
+        file, set options, and download SVG, PNG, PDF and layout files.</p>
       <pre><code>pip install "foldmap[app]"
 foldmap app</code></pre>
     </article>
     <article class="card">
       <h3>AI agents (MCP)</h3>
-      <p>An MCP server lets agents summarise structures and draw figures, with image previews.</p>
+      <p>A Model Context Protocol server through which language-model agents can summarise structures and draw figures.</p>
       <pre><code>pip install "foldmap[mcp]"
 claude mcp add foldmap -- foldmap mcp</code></pre>
     </article>
@@ -226,8 +226,8 @@ save(fig, "ubiquitin.pdf")</code></pre>
 <section id="cite" class="band">
   <div class="section-head">
     <h2>Cite foldmap</h2>
-    <p>If foldmap helped your work, please cite the version you used. Each release is archived on Zenodo with its
-      own DOI; the preprint describing the method and its validation is in preparation.</p>
+    <p>Please cite the version used. Each release is archived on Zenodo with its own DOI. A preprint describing the
+      method and its validation is in preparation.</p>
   </div>
   <div class="cite">
     <p class="ref">Zyla, D. <em>foldmap: publication-grade protein topology diagrams</em> (2026). Zenodo.

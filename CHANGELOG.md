@@ -5,10 +5,12 @@ on Zenodo with its own DOI.
 
 ## Unreleased
 
-- **Documentation**: a new README and website. The website opens with each element sliding from its 3D projection to
-  the figure, shows the whole-assembly figures of the preprint, and reports the unseen validation, whose sample lists,
-  per-entry results and runner are now in the repository (`docs/validation/unseen20k`, `scripts/unseen_validation.py`).
-  README gallery re-rendered with 1.0.1.
+- **Documentation**: README and website rewritten. The website shows the layout as an animation from the projected
+  element positions to the final figure, the complexes from the preprint, and the validation results, computed at build
+  time from the sample lists and per-entry results now in `docs/validation/unseen20k` (runner:
+  `scripts/unseen_validation.py`). README gallery re-rendered with 1.0.1.
+- **Website**: the animation advances only while the page is visible, loops, and with reduced motion starts at the
+  projection and plays on request.
 
 ## 1.0.1 (2026-12-06)
 

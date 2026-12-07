@@ -6,15 +6,16 @@
 [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-**Topology diagrams of proteins, DNA and RNA and their assemblies, projected from the 3D structure.**
+foldmap draws topology diagrams of proteins, nucleic acids and their complexes from atomic coordinates (PDB or
+mmCIF file, PDB ID or AlphaFold model).
 
-**Try it in the browser: <https://foldmap.streamlit.app>** · **Website: <https://dzyla.github.io/foldmap/>**
+Web app: <https://foldmap.streamlit.app> · Documentation and examples: <https://dzyla.github.io/foldmap/>
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/projection-to-figure.gif" width="640"
-alt="T4 lysozyme: helices and strands slide from their 3D projection to the finished foldmap figure">
-<br><sub>T4 lysozyme (2LZM). Each element starts where the 3D structure puts it and moves only as far as needed to
-clear the others; then the loops are routed and the figure is drawn.</sub>
+alt="T4 lysozyme: element axes move from their projected 3D positions to the final layout">
+<br><sub>T4 lysozyme (2LZM): element axes at their projected 3D positions, displaced until no two overlap, followed
+by the final figure with routed loops.</sub>
 </p>
 
 ```bash
@@ -22,43 +23,43 @@ pip install foldmap
 foldmap plot 2LZM -o lysozyme.svg
 ```
 
-A topology diagram shows which helices and strands a molecule is built from, the order the chain visits them and
-how they pack. Most are still drawn by hand, because automatic tools draw one protein chain at a time on a fixed
-template and leave out the DNA, RNA, membranes, ligands and symmetry mates a structure is usually studied for.
-foldmap draws all of it in one figure, and it lays the figure out from the structure itself:
+## Overview
 
-- **Projected, not templated.** Every element is placed where the 3D structure puts it, seen through a frame chosen
-  for the architecture (the dyad of a dimer, the axis of a ring or filament, the DNA of a protein–DNA complex, the
-  normal of a membrane), and then moved only as far as legibility requires. Elements that are neighbours in 3D stay
-  neighbours on the page, so two related structures drawn independently come out alike.
-- **The whole assembly in one figure.** Proteins, DNA and RNA stems and junctions, nucleosome DNA round its histones,
-  membranes, ligands and metals tethered to the residues that hold them, glycans in SNFG symbols, disulfides, and
-  symmetry copies drawn alike. Large assemblies are drawn as one subunit with the parts of its neighbours that
-  complete its fold.
-- **Checked against the structure.** Every figure is checked for overlapping elements and colliding text, for
-  sheets and barrels drawn with their real pairing, and for residue marks at their residues. The same input always
-  gives the same figure, on Linux, macOS and Windows.
-- **Wherever you work.** A web app with no installation, a command line, a Python API, and an MCP server that AI
-  agents can call. Figures are SVG with real text, PDF or PNG, plus a layout file to edit by hand and an interactive
-  page linking the diagram to a 3D view.
+Secondary-structure elements are assigned with a DSSP implementation; sheets, barrels, base pairs and stems are
+derived from the hydrogen-bond ladders and base geometry, and symmetry from superposition of chain copies. Element
+positions are projected onto the page through a frame chosen for the architecture (planar, cylindrical for rings and
+filaments, or about the DNA axis for protein–DNA complexes) and then displaced by minimising an energy that balances
+the projected positions against loop, contact and overlap terms. Loops are routed by A* search on a grid. Elements are
+drawn to scale. The output is deterministic and identical on Linux, macOS and Windows.
 
-### Tested on 20,000 PDB entries it had never seen
+A figure can include several protein chains, DNA and RNA (stems, junctions, pseudoknots, nucleosomal DNA), ligands and
+metal ions linked to their binding residues, glycans in SNFG notation, disulfides, symmetry-related copies and an
+estimated membrane. Large symmetric assemblies are drawn as one subunit together with the elements of neighbouring
+subunits that pair or pack with it. Each figure is checked for element overlaps, text collisions, the pairing of
+sheets and barrels, and the placement of residue marks.
 
-Two random samples of 10,000 PDB entries, excluding every structure used in development, were drawn with foldmap
-1.0.1 and default settings ([per-entry results](docs/validation/unseen20k/)). The second sample was held out from
-all work on the code.
+Output formats are SVG (with editable text), PDF and PNG, a YAML layout file that can be edited and redrawn, and an
+interactive HTML page that links the diagram to a 3D view and a contact map. foldmap is available as a web app, a
+command-line tool, a Python package and a Model Context Protocol server.
 
-| | |
+## Validation
+
+foldmap 1.0.1 (commit 9124231) was run with default settings on two disjoint random samples of 10,000 PDB entries,
+excluding the 1,711 entries used during development. Sample 2 was drawn after the last code change made in response to
+sample 1 and was not used for development. Sample lists, per-entry results and the validation script are in
+[`docs/validation/unseen20k`](docs/validation/unseen20k/).
+
+| Measure | Result |
 | --- | --- |
-| Entries drawn within 90 s | 99.0% of 19,961, no errors (the 199 slower ones are large assemblies, median 77 chains) |
-| Figures with no overlapping elements | 100% (held-out sample) |
-| Figures with no colliding text | 99.5% (held-out sample) |
-| Time per figure | 0.75 s median, one CPU core |
-| Secondary structure agreeing with mkdssp | 99.98% of residues on average |
-| Canonical base pairs agreeing with RNApolis | median F1 1.00 over 1,400 nucleic-acid entries |
-| Rank correlation of element distances, 3D vs page | 0.70 median (raw projection 0.91, sequence-ordered line 0.45) |
+| Entries drawn within 90 s | 99.0% of 19,961 entries with a complete backbone; 0 errors. The 199 entries over the limit had a median of 77 polymer chains. |
+| Figures without element overlaps | 100% (sample 2) |
+| Figures without text collisions | 99.5% (sample 2) |
+| Run time per entry | median 0.75 s, single core |
+| Secondary-structure agreement with mkdssp 3.1.2 | 99.98% of residues (mean) |
+| Canonical base-pair agreement with RNApolis | median F1 1.00 (1,400 entries with nucleic acids) |
+| Spearman ρ between 3D and 2D element distances | median 0.70 (projection before layout 0.91; sequence-ordered line 0.45) |
 
-New in 1.0 (all changes: [`CHANGELOG.md`](CHANGELOG.md)): DNA and RNA drawn as their fold (stems, pseudoknots,
+Changes in 1.0 (full list in [`CHANGELOG.md`](CHANGELOG.md)): DNA and RNA drawn as their fold (stems, pseudoknots,
 junctions, nucleosome DNA, protein–nucleic acid hydrogen bonds, `bases` and `beads` stem styles); figures that follow
 the published conventions (TIM barrels and Rossmann folds as a βα row, kinked helices split, symmetric dimers as
 mirror images, conventional names and domain colours); and a redesigned app.
@@ -74,9 +75,9 @@ mirror images, conventional names and domain colours); and a redesigned app.
 </tr>
 <tr>
 <td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/trna-beads.png" alt="tRNA-Phe as nucleotide beads coloured from 5 prime to 3 prime"><br>
-<sub><b>RNA as it folds.</b> tRNA-Phe (1EHZ), <code>--set na_style=beads --set color_by=sequence</code>: the L shape of the molecule, tertiary base pairs marked, rather than the textbook cloverleaf.</sub></td>
+<sub><b>Tertiary RNA structure.</b> tRNA-Phe (1EHZ), <code>--set na_style=beads --set color_by=sequence</code>: the layout follows the L-shaped tertiary structure rather than the cloverleaf secondary structure; tertiary base pairs are marked.</sub></td>
 <td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/fab-antigen-6zs5.png" alt="Fab-antigen complex with disulfides and N-glycans"><br>
-<sub><b>Antibodies and glycans.</b> A Fab–antigen complex (6ZS5): Ig sandwiches as sheet panels, disulfides as bars, N-glycans in SNFG symbols.</sub></td>
+<sub><b>Antibodies and glycans.</b> Fab–antigen complex (6ZS5): Ig β-sandwiches as sheet panels, disulfides as bars, N-glycans in SNFG notation.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/t4-lysozyme-domains.png" alt="T4 lysozyme with N- and C-lobe domain panels"><br>
