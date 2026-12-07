@@ -415,6 +415,13 @@ def draw_job(path, settings_json: str, eager_after: float | None = None) -> dict
     spec = app.spec_of(path, settings)
     drawn, like_note = draw_settings(path, settings)
     svg = render.save_svg(drawn.figure)
+    edit = None  # the drag editor's data (editor.edit_meta); none on a compare or diff page (not one figure)
+    if not app.pair_kind(settings):
+        from .editor import edit_meta
+
+        edit = edit_meta(
+            drawn.figure, drawn.layout, drawn.sses, Path(path).name, spec.look, spec.options(), spec.edits(), spec.theme
+        )
     seconds = time.perf_counter() - t0
     files = {}
     if eager_after is not None and seconds > eager_after:
@@ -424,6 +431,7 @@ def draw_job(path, settings_json: str, eager_after: float | None = None) -> dict
     na_chains = list(dict.fromkeys(s.chain for s in nucleic.strands)) if nucleic is not None else []
     out = {
         "svg": svg,
+        "edit": edit,
         "png_dpi": render.png_dpi(drawn.figure),  # what its PNG is written at (the download button says it)
         "elements": elements_of(drawn),
         "chains": chains,

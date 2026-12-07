@@ -173,6 +173,7 @@ LAYOUT_DEFAULTS = {
     "rename": "",
     "swap": "",
     "move": "",
+    "move_element": "",  # one element alone (the drag editor's moves; the layout file's move_element)
     "title": "",
     "membrane": "off",
     "focus": "auto",
@@ -261,6 +262,7 @@ def layout_options(settings: dict) -> dict:
         rename = [p for p in re.split(r"[;\n]", settings.get("rename", "")) if p.strip()]
         swap = [p.strip() for p in re.split(r"[;\n]", settings.get("swap", "")) if p.strip()]
         move = [p.strip() for p in re.split(r"[;\n]", settings.get("move", "")) if p.strip()]
+        move_element = [p.strip() for p in re.split(r"[;\n]", settings.get("move_element", "")) if p.strip()]
         up = view = None
 
     lines = [p.strip() for p in re.split(r"[;\n]", settings.get("domains", "") or "") if p.strip()]
@@ -729,6 +731,7 @@ def settings_from_document(doc: dict) -> dict:
     out["rename"] = "; ".join(f"{k}={v}" for k, v in edits["rename"].items())
     out["swap"] = "; ".join(f"{a},{b}" for a, b in edits["swap"])
     out["move"] = "; ".join(f"{ref}={dx:g},{dy:g}" for ref, (dx, dy) in edits["move"])
+    out["move_element"] = "; ".join(f"{ref}={dx:g},{dy:g}" for ref, (dx, dy) in edits["move_element"])
     domains = doc.get("domains") or {}
     if domains == "uniprot":  # the app's UniProt domains switch
         out["uniprot_domains"], domains = True, {}

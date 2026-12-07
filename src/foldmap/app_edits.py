@@ -397,6 +397,31 @@ def apply_table(ss: MutableMapping, kind: str) -> None:
     ss["last_changed"] = kind
 
 
+def apply_drag(ss: MutableMapping, edits: dict) -> bool:
+    """Write the drag editor's edits (editor.EDITOR_JS) to the settings: `move` (blocks) and `move_element` (single
+    elements), every move as it stands, the figure's own included, replace the Move and move_element texts; `swap`,
+    the swaps made there, join Swap's. False when there is nothing to write."""
+    if not isinstance(edits, dict):
+        return False
+    texts = {}
+    for key in ("move", "move_element"):
+        moves = edits.get(key) or {}
+        if not isinstance(moves, dict):
+            return False
+        texts[key] = "; ".join(f"{ref}={float(d[0]):g},{float(d[1]):g}" for ref, d in moves.items() if len(d) == 2)
+    swap = [p for p in edits.get("swap") or [] if isinstance(p, (list, tuple)) and len(p) == 2]
+    if all(texts[k] == (ss.get(k) or "") for k in texts) and not swap:
+        return False
+    ss.update(texts)
+    if swap:
+        ss["swap"] = "; ".join([p for p in [(ss.get("swap") or "").strip()] if p] + [f"{a},{b}" for a, b in swap])
+    for kind in ("move", "swap"):  # the tables rebuild from the new text
+        ss[f"{kind}__ver"] = ss.get(f"{kind}__ver", 0) + 1
+        ss.pop(f"{kind}__blank", None)
+    ss["last_changed"] = "move"
+    return True
+
+
 def element_choices(elements: list[dict]) -> list[tuple[str, str]]:
     """(reference, what the picker shows) for each drawn element: its label, its names in the other conventions it
     has (Q-A12: the deposited helix name, the β-scheme name; one the label already says is left out), its residues:
@@ -518,6 +543,7 @@ CONTROLS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "names": ("Element names", _LAYOUT, ("names__kw", "names_upload")),
     "swap": ("Swap", _LAYOUT, ("swap__as_text", "swap")),
     "move": ("Move", _LAYOUT, ("move__as_text", "move")),
+    "move_element": ("Edit by dragging on the figure", _LAYOUT, ("drag_edit",)),  # written by the drag editor
     "rename": ("Rename", _LAYOUT, ("rename__as_text", "rename")),
     "mark": ("Mark", _LAYOUT, ("mark__as_text", "mark")),
     "element_colors": ("Colour", _LAYOUT, ("element_colors__as_text", "element_colors")),

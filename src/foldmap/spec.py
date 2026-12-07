@@ -53,7 +53,8 @@ class FigureSpec:
     focus: str = "auto"
     rename: dict[str, str] = field(default_factory=dict)
     swap: list[tuple[str, str]] = field(default_factory=list)
-    move: list[tuple[str, tuple[float, float]]] = field(default_factory=list)
+    move: list[tuple[str, tuple[float, float]]] = field(default_factory=list)  # the element's block moves
+    move_element: list[tuple[str, tuple[float, float]]] = field(default_factory=list)  # the element alone
     names: list[str] = field(default_factory=list)  # --names: deposited, beta or YAML files, later ones winning
     # --like: drawn like a reference, {structure, chain, match, layout} (cli.make_layout's like); None: on its own
     like: dict | None = None
@@ -98,6 +99,7 @@ class FigureSpec:
             "title": self.title,
             "rotate": self.rotate,
             "flip_v": self.flip_v,
+            "theme": self.theme,  # the layout file the page's editor saves names it
             **self.layout_kwargs(),
         }
 
@@ -109,7 +111,12 @@ class FigureSpec:
         return out
 
     def edits(self) -> dict:
-        return {"rename": dict(self.rename), "swap": list(self.swap), "move": list(self.move)}
+        return {
+            "rename": dict(self.rename),
+            "swap": list(self.swap),
+            "move": list(self.move),
+            "move_element": list(self.move_element),
+        }
 
 
 _GIVEN = {f.name for f in fields(FigureSpec)} - {"structure", "theme", "look"}
@@ -177,11 +184,12 @@ def figure_spec(
     edits = layoutfile.edits_of(doc)
     edits["rename"].update(given.get("rename") or {})
     edits["swap"] += [_pair(p) for p in given.get("swap") or []]
-    moves = given.get("move") or []
-    for ref, d in moves.items() if isinstance(moves, dict) else moves:
-        if len(d) != 2:
-            raise ValueError(f"a move needs two numbers (dx, dy), got {d!r} for {ref!r}")
-        edits["move"].append((ref, (float(d[0]), float(d[1]))))
+    for key in ("move", "move_element"):
+        moves = given.get(key) or []
+        for ref, d in moves.items() if isinstance(moves, dict) else moves:
+            if len(d) != 2:
+                raise ValueError(f"a move needs two numbers (dx, dy), got {d!r} for {ref!r}")
+            edits[key].append((ref, (float(d[0]), float(d[1]))))
     protomers, chains = pick("protomers"), pick("chains")
     names = [*(doc.get("names") or []), *(given.get("names") or [])]
     names = [n for k, n in enumerate(names) if n not in names[k + 1 :]]
@@ -438,6 +446,7 @@ def _references(spec: FigureSpec) -> tuple[list[Problem], list[tuple[str, str, b
     refs += [(f"--rename {ref}={new}", str(ref), False) for ref, new in (spec.rename or {}).items()]
     refs += [(f"--swap {a},{b}", str(r), False) for a, b in spec.swap or [] for r in (a, b)]
     refs += [(f"--move {ref}", str(ref), False) for ref, _ in spec.move or []]
+    refs += [(f"--move-element {ref}", str(ref), False) for ref, _ in getattr(spec, "move_element", None) or []]
     marks = (getattr(spec.look, "mark", "") or "").split(",")
     refs += [(f"mark {entry.strip()}", entry.partition("=")[0], False) for entry in marks if entry.strip()]
     for key, option in ((COLORS, "--color"), (WIDTHS, "--width")):  # set by hand (elstyle): loop:REF's REF too

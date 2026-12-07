@@ -172,7 +172,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 
 | id | kind | value | at | origin | evidence | tests naming it | check |
 |---|---|---|---|---|---|---|---|
-| `app:LAYOUT_DEFAULTS` | constant | { "mode": "projected", "rotate": 0.0, "symmetry": "auto", "assembly": "auto", "rename": "", "swap": "", "move": "", "ti… | LAYOUT_DEFAULTS = { | convention | the app's default settings; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | app, app_controls, app_edits, domain_confidence +2 | - |
+| `app:LAYOUT_DEFAULTS` | constant | { "mode": "projected", "rotate": 0.0, "symmetry": "auto", "assembly": "auto", "rename": "", "swap": "", "move": "", "mo… | LAYOUT_DEFAULTS = { | convention | the app's default settings; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | app, app_controls, app_edits, domain_confidence +2 | - |
 | `app:TITLE_MAX` | constant | 200 | TITLE_MAX = 200 # characters of a layout file's title | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | - | - |
 | `app:TEXT_MAX` | constant | 2000 | TEXT_MAX = 2000 # characters of any other text a layout file gives (a path, a mark list, a reference) | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | - | - |
 | `app:IDS_MAX` | constant | 20_000 | IDS_MAX = 20_000 # characters of a list of chain ids, joined (a capsid has hundreds of chains) | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | - | - |
@@ -296,15 +296,15 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `cli:_within_protomer:argument:-2@a5990100` | argument | -2 | return [b for b in bridges if sector.get(bb.labels[b.i].chain, -1) == sector.get(bb.labels[b.j].chain, -2)] | unknown | - | - | - |
 | `cli:_dyad_turn:comparison:3@7abf1d4b` | comparison | 3 | if len(cents) < 3: | unknown | - | symmetry | - |
 | `cli:_dyad_turn:argument:9@e1d90e4a` | argument | 9 | score[turn] = round(float((page * in3d).sum() / norm), 9) if norm > 0 else 0.0 | convention | rounding digits | symmetry | - |
-| `cli:make_layout:comparison:0.9@a523a9c0` | comparison | 0.9 | along = sym is not None and abs(float(np.dot(sym.axis, mem.normal))) > 0.9 # already stands upright) | unknown | - | 310, assembly, cath, chains +52 | - |
+| `cli:make_layout:comparison:0.9@a523a9c0` | comparison | 0.9 | along = sym is not None and abs(float(np.dot(sym.axis, mem.normal))) > 0.9 # already stands upright) | unknown | - | 310, assembly, cath, chains +53 | - |
 | `cli:make_layout.matches:argument:20@52bac9c2` | argument | 20 | enough = not borrowed or shared >= min(20, 0.5 * min(len(rows[c]), len(names[chain]))) | unknown | - | na_contacts, na_layout, sheets | - |
 | `cli:make_layout.matches:comparison:0.9@771a2cb3` | comparison | 0.9 | return shared > 0 and same >= 0.9 * shared and enough | unknown | - | na_contacts, na_layout, sheets | - |
 | `cli:_in_sequence:argument:-180@6d2655ae` | argument | -180 | turns = sorted(range(-180 + AZIMUTH_STEP, 181, AZIMUTH_STEP), key=lambda a: (abs(a), a < 0)) | unknown | - | membrane | - |
 | `cli:_in_sequence:argument:181@6d2655ae` | argument | 181 | turns = sorted(range(-180 + AZIMUTH_STEP, 181, AZIMUTH_STEP), key=lambda a: (abs(a), a < 0)) | unknown | - | membrane | - |
 | `cli:_face_medians.page_y:comparison:1e-9@0f0573ec` | comparison | 1e-9 | elif abs(slope) > 1e-9: | convention | a floating-point tolerance | - | - |
 | `cli:_one_of_each:comparison:0.9@fdc2e633` | comparison | 0.9 | if root[g[0]] == root[c] or SequenceMatcher(None, seq[g[0]], seq[c], autojunk=False).ratio() > 0.9: | unknown | - | focus | - |
-| `cli:build_parser:argument:60@29d007de` | argument | 60 | sq.add_argument("--columns", type=int, default=60, help="residues (alignment columns) per row (default 60)") | unknown | - | cli, domain_confidence, elstyle, names +1 | - |
-| `cli:build_parser:argument:0.7@afd84f49` | argument | 0.7 | default=0.7, | unknown | - | cli, domain_confidence, elstyle, names +1 | - |
+| `cli:build_parser:argument:60@29d007de` | argument | 60 | sq.add_argument("--columns", type=int, default=60, help="residues (alignment columns) per row (default 60)") | unknown | - | cli, domain_confidence, editor, elstyle +2 | - |
+| `cli:build_parser:argument:0.7@afd84f49` | argument | 0.7 | default=0.7, | unknown | - | cli, domain_confidence, editor, elstyle +2 | - |
 
 ## compare
 
@@ -957,10 +957,10 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 
 | id | kind | value | at | origin | evidence | tests naming it | check |
 |---|---|---|---|---|---|---|---|
-| `layoutfile:VERSION` | constant | 1 | VERSION = 1 | convention | a schema version; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | - | - |
+| `layoutfile:VERSION` | constant | 1 | VERSION = 1 | convention | a schema version; earliest in this file: 0438931 2026-10-09 Rename to foldmap; add README | editor | - |
 | `layoutfile:NAME_MAX` | constant | 80 | NAME_MAX = 80 # characters of an element's name (edits: rename) | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | - | - |
 | `layoutfile:REF_MAX` | constant | 200 | REF_MAX = 200 # characters of an element reference (res:A:3-18, α3, A:G) | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | - | - |
-| `layoutfile:MOVE_MAX` | constant | 100.0 | MOVE_MAX = 100.0 # page units an edit may move an element by, each way (one strand spacing is about 1.1) | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | - | - |
+| `layoutfile:MOVE_MAX` | constant | 100.0 | MOVE_MAX = 100.0 # page units an edit may move an element by, each way (one strand spacing is about 1.1) | convention | an input limit; earliest in this file: 81aec46 2026-10-12 User YAML: no anchors or aliases in layout, names and style files; every layout … | editor | - |
 
 ## like
 
@@ -1586,7 +1586,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `render:_chevron:argument:0.8@ae6cfe83#2` | argument | 0.8 | np.array([m - u * size + n * size * 0.8, m + u * size * 0.6, m - u * size - n * size * 0.8]), | unknown | - | - | - |
 | `render:_flatten:default:per_curve` | default | 12 | def _flatten(path: Path, per_curve: int = 12) -> np.ndarray: | unknown | - | - | - |
 | `render:grade_colour:argument:9@b686040c` | argument | 9 | return CONSURF[int(np.clip(grade, 1, 9)) - 1] if grade else NO_DATA | unknown | - | conservation | - |
-| `render:_by_data.element:argument:9@a4b4b17e` | argument | 9 | return scale.colour(round(math.fsum(mine) / len(mine), 9)) if mine else DATA_NONE | convention | rounding digits | 310, app, app_controls, app_jobs +29 | - |
+| `render:_by_data.element:argument:9@a4b4b17e` | argument | 9 | return scale.colour(round(math.fsum(mine) / len(mine), 9)) if mine else DATA_NONE | convention | rounding digits | 310, app, app_controls, app_jobs +30 | - |
 | `render:_draw_data_marks:argument:0.6@82c41a8d` | argument | 0.6 | ring = Circle(m["at"], _DATA_RING, fc=background, ec=legible("#1d1d1f"), lw=lw * 0.6, zorder=Z["data-ring"]) | unknown | - | - | - |
 | `render:_draw_lines:argument:1.9@83c79263` | argument | 1.9 | c.ax.plot(*xy, color=_BACKGROUND.get(), lw=lw * 1.9, solid_capstyle="butt", zorder=Z["xl-over"] - 0.01) | unknown | - | - | - |
 | `render:_draw_lines:argument:0.01@83c79263` | argument | 0.01 | c.ax.plot(*xy, color=_BACKGROUND.get(), lw=lw * 1.9, solid_capstyle="butt", zorder=Z["xl-over"] - 0.01) | convention | drawing order | - | - |
@@ -1814,12 +1814,12 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `route:_pull_turns.pull:comparison:1e-9@607e22d0#3` | comparison | 1e-9 | if abs(x1 - x0) > 1e-9 or abs(y2 - y1) > 1e-9 or abs(x3 - x2) > 1e-9 or abs(y1 - y0) <= r + 1e-9: | convention | a floating-point tolerance | heldout_budgets, heldout_copies, layout, ligands +3 | - |
 | `route:_pull_turns.pull:comparison:1e-9@607e22d0#4` | comparison | 1e-9 | if abs(x1 - x0) > 1e-9 or abs(y2 - y1) > 1e-9 or abs(x3 - x2) > 1e-9 or abs(y1 - y0) <= r + 1e-9: | convention | a floating-point tolerance | heldout_budgets, heldout_copies, layout, ligands +3 | - |
 | `route:_pull_turns:comparison:6@949e987b` | comparison | 6 | if at_a and at_b and len(out) < 6: # both pulls move the same run: the clearance that keeps both ports clear | unknown | - | route | - |
-| `route:_pull_turns.keeps:comparison:1e-9@bf6d1401` | comparison | 1e-9 | return all((y - port[1]) * e[1] >= r - 1e-9 for port, e, r in ((pa, ea, reach[0]), (pb, eb, reach[1]))) | convention | a floating-point tolerance | app, browser, copies, datafile +23 | - |
+| `route:_pull_turns.keeps:comparison:1e-9@bf6d1401` | comparison | 1e-9 | return all((y - port[1]) * e[1] >= r - 1e-9 for port, e, r in ((pa, ea, reach[0]), (pb, eb, reach[1]))) | convention | a floating-point tolerance | app, browser, copies, datafile +24 | - |
 | `route:_Router._joined:argument:16@94b3a97e` | argument | 16 | key = blake2b(np.packbits(free).tobytes(), digest_size=16).digest() | unknown | - | route | - |
 | `route:_Router.second:fallback:route_second_search_refused` | fallback | route_second_search_refused | fallback.note("route_second_search_refused", int(self.wide_nodes > max_nodes)) | named-entry:7QUP | _MAX_NODES_PAGE: "once spent, a search that runs out of _MAX_NODES falls back as before (fix round 1: 7QUP's focus view took 158 s of its 180)" | floor | random-100 reports second_searches_refused (not gated); R1 (the readability floor: route_budget) |
-| `route:_Router.drawn:comparison:1e-9@e06060ef` | comparison | 1e-9 | into = lambda p, e: abs(e[0]) < 1e-9 and e[1] * wall.side * wall.up < 0 # noqa: E731 - into the wall | convention | a floating-point tolerance | 310, app, browser, cli +38 | - |
-| `route:_Router.drawn:argument:1e-6@9f109e39` | argument | 1e-6 | and _clear(pulled, (own_a, own_b), *self.elements, grow=min(reach) - 1e-6, **kw) | convention | a floating-point tolerance | 310, app, browser, cli +38 | - |
-| `route:_Router.drawn:argument:1e-6@a3e6346a` | argument | 1e-6 | pts, (own_a, own_b), *self.elements, grow=_INFLATE - 1e-6, under=under, exempt=exempt | convention | a floating-point tolerance | 310, app, browser, cli +38 | - |
+| `route:_Router.drawn:comparison:1e-9@e06060ef` | comparison | 1e-9 | into = lambda p, e: abs(e[0]) < 1e-9 and e[1] * wall.side * wall.up < 0 # noqa: E731 - into the wall | convention | a floating-point tolerance | 310, app, browser, cli +39 | - |
+| `route:_Router.drawn:argument:1e-6@9f109e39` | argument | 1e-6 | and _clear(pulled, (own_a, own_b), *self.elements, grow=min(reach) - 1e-6, **kw) | convention | a floating-point tolerance | 310, app, browser, cli +39 | - |
+| `route:_Router.drawn:argument:1e-6@a3e6346a` | argument | 1e-6 | pts, (own_a, own_b), *self.elements, grow=_INFLATE - 1e-6, under=under, exempt=exempt | convention | a floating-point tolerance | 310, app, browser, cli +39 | - |
 | `route:_Router.drawn:fallback:route_unsnapped` | fallback | route_unsnapped | fallback.note("route_unsnapped") | unknown | _TOUCH: "A drawing that still breaches it is redrawn unsnapped, then becomes the flagged fallback" | - | none |
 | `route:_clear_helix_names:fallback:helix_name_moved` | fallback | helix_name_moved | fallback.note("helix_name_moved", moved) | named-entry:6MHS,7SMR,8UUP,1KX5 | git: 803038c's message: "route._clear_helix_names, after routing, puts a name that a line strikes ... (6MHS B:275-283)" | floor, inventory | - |
 | `route:_clear_termini:argument:0.05@8c1a698f` | argument | 0.05 | half = (max(gw / 2 + 0.05, em * _text_width(end) / 2), max(gh / 2, em * 0.4)) | unknown | line last changed by ce76192 A chain end's N or C letter that a line runs through turns round its stub's tip, or stands further out, to th… (git blame; evidence only) | na_text_keepoff, route | - |
@@ -1828,9 +1828,9 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `route:_walled_fallback.leg:comparison:1e-6@fd25fb47` | comparison | 1e-6 | if abs(out[0]) < 1e-6 and out[1] * (to_y - port[1]) < 0: | convention | a floating-point tolerance | - | - |
 | `route:_walled_fallback:fallback:loop_wall_unkept` | fallback | loop_wall_unkept | fallback.note("loop_wall_unkept") | unknown | cites ruling P35 (plan 27 Task 5) | - | a WARNING log; A3 and A18 (gated) |
 | `route:_runs:comparison:1e-9@baed2711` | comparison | 1e-9 | if abs(cross) > 1e-9 or on < 0 or b == a: | convention | a floating-point tolerance | - | - |
-| `route:route_loops:argument:4@27d70797` | argument | 4 | rects = np.hstack([elements[0], np.array([r for _, r in keep_out], float).reshape(-1, 4).T]) | convention | an array's shape | 310, cli, domains, focus +25 | - |
-| `route:route_loops:comparison:1.5@b669155f` | comparison | 1.5 | if kinked and np.hypot(*gap) < 1.5 and gap @ pa.exit_c > 0: | unknown | line last changed by 63274b1 A copy's elements are grouped as its mate's where DSSP grouped them otherwise (C2b-3, A15: 9P1X, 7QUP, 6JLN) (git blame; evidence only) | 310, cli, domains, focus +25 | - |
-| `route:route_loops:comparison:1e-9@c1d86acf` | comparison | 1e-9 | if pts is None and grid.res > RES + 1e-9: # a page so large its grid is coarse: a fine grid round the ports | convention | a floating-point tolerance | 310, cli, domains, focus +25 | - |
+| `route:route_loops:argument:4@27d70797` | argument | 4 | rects = np.hstack([elements[0], np.array([r for _, r in keep_out], float).reshape(-1, 4).T]) | convention | an array's shape | 310, cli, domains, editor +26 | - |
+| `route:route_loops:comparison:1.5@b669155f` | comparison | 1.5 | if kinked and np.hypot(*gap) < 1.5 and gap @ pa.exit_c > 0: | unknown | line last changed by 63274b1 A copy's elements are grouped as its mate's where DSSP grouped them otherwise (C2b-3, A15: 9P1X, 7QUP, 6JLN) (git blame; evidence only) | 310, cli, domains, editor +26 | - |
+| `route:route_loops:comparison:1e-9@c1d86acf` | comparison | 1e-9 | if pts is None and grid.res > RES + 1e-9: # a page so large its grid is coarse: a fine grid round the ports | convention | a floating-point tolerance | 310, cli, domains, editor +26 | - |
 | `route:route_loops:fallback:loop_curve` | fallback | loop_curve | fallback.note("loop_curve", sum(lp.fallback for lp in out)) # the loops as drawn (A3, the notes) | unknown | - | floor, inventory, prune, sensitivity | A3 "no route fallbacks" (gated); notes: loops_unrouted |
 | `route:route_loops:fallback:loop_over_text` | fallback | loop_over_text | fallback.note("loop_over_text", sum(lp.crosses_labels for lp in out)) # ... (A4, the notes) | unknown | - | - | A4 "no loop over a label" (gated); notes: loops_over_text |
 | `route:_in_box:argument:0.05@a4d098f3` | argument | 0.05 | n = max(1, int(math.dist(p, q) / 0.05)) | unknown | - | - | - |
@@ -1856,7 +1856,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `route:_turned_over:fallback-marker` | fallback-marker | 1 | lp.crosses_labels = not lp.fallback and bool(len(segs)) and bool(lines_meeting(boxes, segs, band).any()) | unknown | not a fallback: a fallback loop is never flagged over labels | - | - |
 | `route:_walled_fallback:fallback-marker` | fallback-marker | 6 | def _walled_fallback(layout: Layout, wall: _Wall, pa: Placed, pb: Placed, curve) -> list: | unknown | holds loop_wall_detour and loop_wall_unkept (ruling P35) | route | - |
 | `route:_walled_fallback.edge:fallback-marker` | fallback-marker | 1 | return y1 + _FALLBACK_OUT if y >= sum(nearest_band(wall.bands, y)) / 2 else y0 - _FALLBACK_OUT | unknown | part of loop_wall_detour | - | - |
-| `route:route_loops:fallback-marker` | fallback-marker | 5 | routed: dict[tuple[str, str], tuple[list, bool, bool]] = {} # points, fallback curve, over labels | unknown | holds loop_curve and loop_over_text | 310, cli, domains, focus +25 | - |
+| `route:route_loops:fallback-marker` | fallback-marker | 5 | routed: dict[tuple[str, str], tuple[list, bool, bool]] = {} # points, fallback curve, over labels | unknown | holds loop_curve and loop_over_text | 310, cli, domains, editor +26 | - |
 | `route:_apart_in_stack_gaps:fallback-marker` | fallback-marker | 1 | if len(ends) < 2 or loops[ends["lower"]].fallback or loops[ends["upper"]].fallback: | unknown | not a fallback: leaves fallback loops as they are | route | - |
 | `route:_off_na_text:fallback-marker` | fallback-marker | 2 | when it crosses less of it (random-100 C11: 6SO9's RRM loops ran over the bound RNA's letters). Fallback | unknown | not a fallback: reroutes loops that are no fallback | heldout_copies, na_text_keepoff | - |
 

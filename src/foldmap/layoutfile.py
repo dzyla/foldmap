@@ -14,7 +14,8 @@ re-rendered later, after the model changes, or shared.
     edits:
       rename: {res:A:167-182: Gd}
       swap: [[res:A:3-11, res:A:60-79]]
-      move: {res:A:39-50: [1.0, -2.0]}
+      move: {res:A:39-50: [1.0, -2.0]}            # the element's block (its sheet, bundle or row) moves
+      move_element: {res:A:3-11: [0.0, 1.5]}     # the element alone moves, within its block
 
 Element references are saved as residue ranges (res:chain:first-last): labels such as G or α3 can shift when
 a model gains or loses an element, residue ranges keep pointing at the same stretch of chain."""
@@ -59,20 +60,37 @@ LAYOUT = (
     "data_column",
     "crosslinks",
 )
-EDITS = ("rename", "swap", "move")
+EDITS = ("rename", "swap", "move", "move_element")
 
 
-def canonical(layout: Layout, sses: list[SSE], ref: str) -> list[str]:
+def canonical(layout: Layout, sses: list[SSE], ref: str, lenient: bool = False) -> list[str]:
+    """The residue ranges `ref` names in `layout`; lenient: a reference it does not resolve is kept as written."""
     by_id = {s.id: s for s in sses}
-    return [_range(by_id[k]) for k in resolve(layout, sses, ref)]
+    try:
+        return [_range(by_id[k]) for k in resolve(layout, sses, ref)]
+    except ValueError:
+        if lenient:
+            return [ref]
+        raise
 
 
 def document(
-    structure, theme: str, look: Style, options: dict, edits: dict, layout: Layout, sses: list[SSE], names=()
+    structure,
+    theme: str,
+    look: Style,
+    options: dict,
+    edits: dict,
+    layout: Layout,
+    sses: list[SSE],
+    names=(),
+    lenient: bool = False,
 ) -> dict:
     """The layout document for a figure: theme, style changes, layout options, names (--names, as given), edits in
     residue form. With the researcher's data (options' data) color_by is written even when it is the theme's: read
-    back, a colouring not named turns to the data (spec.data_look), so a figure coloured by chain stays so."""
+    back, a colouring not named turns to the data (spec.data_look), so a figure coloured by chain stays so.
+    lenient: `layout` is the figure as drawn, its edits applied (the drag editor: editor.edit_meta), where a label
+    renamed is no longer found; such a reference is kept as written (a layout file's references are read against the
+    layout without its edits, where it resolves)."""
     base = THEMES[theme]
     data = options.get("data") is not None
     style = {k: v for k, v in asdict(look).items() if v != getattr(base, k) or (data and k == "color_by")}
@@ -80,7 +98,7 @@ def document(
         marks = []
         for entry in filter(None, (e.strip() for e in style["mark"].split(","))):
             ref, sep, colour = entry.partition("=")
-            marks += [f"{c}{sep}{colour}" for c in canonical(layout, sses, ref)]
+            marks += [f"{c}{sep}{colour}" for c in canonical(layout, sses, ref, lenient)]
         style["mark"] = ",".join(marks)
     for key in ("element_colors", "element_widths"):  # set by hand (elstyle): references as residue ranges too
         if style.get(key):
@@ -88,14 +106,21 @@ def document(
             from .elstyle import entries
 
             style[key] = ",".join(
-                f"{c}={value}" for ref, value in entries(style[key], key) for c in hand_ref(layout, sses, ref)
+                f"{c}={value}"
+                for ref, value in entries(style[key], key)
+                for c in _hand(hand_ref, layout, sses, ref, lenient)
             )
-    rename = {c: name for ref, name in (edits.get("rename") or {}).items() for c in canonical(layout, sses, ref)}
-    swap = [[canonical(layout, sses, a)[0], canonical(layout, sses, b)[0]] for a, b in edits.get("swap") or []]
-    move = {}
-    for ref, (dx, dy) in edits.get("move") or []:
-        for c in canonical(layout, sses, ref):
-            move[c] = [float(dx), float(dy)]
+
+    def one(ref):
+        return canonical(layout, sses, ref, lenient)
+
+    rename = {c: name for ref, name in (edits.get("rename") or {}).items() for c in one(ref)}
+    swap = [[one(a)[0], one(b)[0]] for a, b in edits.get("swap") or []]
+    move, move_element = {}, {}
+    for key, out in (("move", move), ("move_element", move_element)):
+        for ref, (dx, dy) in edits.get(key) or []:
+            for c in canonical(layout, sses, ref, lenient):
+                out[c] = [float(dx), float(dy)]
     doc = {
         "foldmap": VERSION,
         "structure": str(structure),
@@ -113,7 +138,18 @@ def document(
     if names:
         doc["names"] = [str(n) for n in names]
     doc["edits"] = {"rename": rename, "swap": swap, "move": move}
+    if move_element:  # written only when made: a file without it reads as before
+        doc["edits"]["move_element"] = move_element
     return doc
+
+
+def _hand(hand_ref, layout, sses, ref, lenient):
+    try:
+        return hand_ref(layout, sses, ref)
+    except ValueError:
+        if lenient:
+            return [ref]
+        raise
 
 
 def _range(s: SSE) -> str:
@@ -201,6 +237,7 @@ def edits_of(doc: dict) -> dict:
     if not isinstance(e, dict):
         raise ValueError(f"edits is a mapping (rename, swap, move); got {_brief(e)}")
     rename, swap, move = e.get("rename") or {}, e.get("swap") or [], e.get("move") or {}
+    alone = e.get("move_element") or {}
     if not isinstance(rename, dict):
         raise ValueError(f"edits: rename is a mapping of element to name, e.g. res:A:167-182: Gd; got {_brief(rename)}")
     if not (isinstance(swap, list) and all(isinstance(p, list) and len(p) == 2 for p in swap)):
@@ -211,12 +248,18 @@ def edits_of(doc: dict) -> dict:
         raise ValueError(
             f"edits: move is a mapping of element to [dx, dy], e.g. res:A:39-50: [1.0, -2.0]; got {_brief(move)}"
         )
-    moves = []
-    for ref, d in move.items():
-        ref = _word("move", ref, REF_MAX)
-        moves.append((ref, (_offset(ref, d[0]), _offset(ref, d[1]))))
+    if not (isinstance(alone, dict) and all(isinstance(d, list) and len(d) == 2 for d in alone.values())):
+        raise ValueError(
+            f"edits: move_element is a mapping of element to [dx, dy], e.g. res:A:3-11: [0.0, 1.5]; got {_brief(alone)}"
+        )
+    moves, moves_alone = [], []
+    for given, out, what in ((move, moves, "move"), (alone, moves_alone, "move_element")):
+        for ref, d in given.items():
+            ref = _word(what, ref, REF_MAX)
+            out.append((ref, (_offset(ref, d[0]), _offset(ref, d[1]))))
     return {
         "rename": {_word("rename", k, REF_MAX): _word("rename", v, NAME_MAX) for k, v in rename.items()},
         "swap": [(_word("swap", a, REF_MAX), _word("swap", b, REF_MAX)) for a, b in swap],
         "move": moves,
+        "move_element": moves_alone,
     }

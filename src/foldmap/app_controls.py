@@ -396,12 +396,20 @@ EDITOR_HELP = {
 }
 
 
+DRAG_HELP = (
+    "Drag an element to move it alone; hold Shift to move its whole block (a sheet, a helix bundle or a row). Drop "
+    "an element on another to swap the two. Apply redraws the figure: blocks are moved apart where they overlap and "
+    "the loops are rerouted. The edits are kept under Move and Swap here and in the layout file."
+)
+
+
 def layout_section(st, ss: MutableMapping) -> None:
     """Edit layout: the arrangement, rotation and element sizes, the fold options (a two-fold assembly's only with
     one drawn, the dashed copies of a strand lent across an unrolled ring's cut only with one lent), the element
     names (before the editors: a rename wins over them), then the editors (swap, move, rename, mark), each a table of
     drawn elements or, "as text", the command line's syntax, and the domains."""
     with st.expander("Edit layout", key="sec_layout"):
+        st.toggle("Edit by dragging on the figure", key="drag_edit", help=DRAG_HELP, persist_state="session")
         with st.container(horizontal=True, key="layout_shape"):  # two short choices a row
             segmented(
                 st,

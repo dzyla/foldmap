@@ -180,6 +180,7 @@ side (`CA–CA` for proteins, `C1′–C1′` for DNA/RNA, and combined `CA / C1
 | Shift-click | add to (or remove from) the selection |
 | Click a chain in the legend, or its N/C terminus | select the whole chain |
 | Mouse wheel / drag / `fit` on the topology | zoom / pan / fit |
+| `edit`, then drag an element | move it alone (Shift-drag moves its whole block: a sheet, a helix bundle or a row); drop it on another element to swap the two. **Save layout file** writes the edits; `foldmap plot STRUCTURE --layout-file FILE` redraws the figure with them, moving blocks apart where they overlap and rerouting the loops |
 
 The info bar lists what is selected and how many residues. The 3D model starts in the same orientation as the figure. The 3D panel uses
 [Mol*](https://molstar.org) (the PDBe build); `--viewer 3dmol` switches to the lighter
@@ -311,7 +312,8 @@ files).
 | Option | Example |
 | --- | --- |
 | Swap two elements | `--swap α1,α3` |
-| Nudge an element | `--move α2=1,-2` |
+| Nudge an element with its block (its sheet, helix bundle or row) | `--move α2=1,-2` |
+| Nudge one element alone, within its block | `--move-element A=0,1.5` |
 | Rename an element | `--rename res:A:167-182=Gd` |
 | Conventional names | `--names deposited` (the file's helix ids, e.g. globin A–H), `--names beta` (β1…βn) or `--names docs/names/2HHB-globin.yaml` (repeatable) |
 | Highlight elements | `--set mark=α4=#2ca02c` |
@@ -1094,8 +1096,10 @@ title. The rest is in sections:
 - **Style**: fill, helix shading, loops, background and ink.
 - **Show**: ligands, disulfides, glycans, membrane, DNA and RNA, interactions (H-bonds, salt bridges, π-stacking, cation-π, hydrophobic; their partners and caps), and the contacts check.
 - **Chains & assembly**: chains to draw, highlight, assembly, symmetry, and how large assemblies are drawn.
-- **Edit layout**: arrangement, rotation, sizes, the βα template, helices packed on a sheet, swap, move, rename
-  and mark (as tables or as text), element names, and domains with their colours and bar.
+- **Edit layout**: editing by dragging on the figure (drag an element to move it alone, Shift-drag to move its
+  block, drop it on another element to swap the two; Apply and redraw), arrangement, rotation, sizes, the βα
+  template, helices packed on a sheet, swap, move, rename and mark (as tables or as text), element names, and
+  domains with their colours and bar.
 - **Conservation & UniProt**: an alignment for conservation colours, and UniProt sites and domains.
 - **Your data**: per-residue values and crosslinks, as uploads.
 - **Draw like…**: a reference to draw this structure like, or to compare and diff it with (see "In the app: Draw

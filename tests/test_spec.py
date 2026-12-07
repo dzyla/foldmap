@@ -16,7 +16,8 @@ UBQ = DATA / "1UBQ.cif"
 def test_defaults():
     spec = figure_spec(UBQ)
     assert spec == FigureSpec(UBQ, look=THEMES["publication"])
-    assert spec.mode == "projected" and spec.rotate == 0.0 and spec.edits() == {"rename": {}, "swap": [], "move": []}
+    assert spec.mode == "projected" and spec.rotate == 0.0
+    assert spec.edits() == {"rename": {}, "swap": [], "move": [], "move_element": []}
 
 
 def test_layout_file_then_given_values_including_falsy_ones(tmp_path):

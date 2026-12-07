@@ -3995,8 +3995,10 @@ def _adjust(
     joints: set[tuple[int, int]] = frozenset(),
     fixed: Walls | None = None,
     level: np.ndarray | None = None,
+    move_element: list[tuple[str, tuple[float, float]]] = (),
 ) -> None:
-    """The user's own hand on the layout: new labels, exchanged places, nudges; then overlaps are cleared
+    """The user's own hand on the layout: new labels, exchanged places, nudges (`move`: the element's block, its
+    sheet, bundle or row, moves; `move_element`: the element alone, within its block); then overlaps are cleared
     (consecutive pieces of a bent duplex, `joints`, may still meet; items keep off the `fixed` boxes; the items of
     `level`, a membrane view's transmembrane elements, keep their height: _separate)."""
     where = {
@@ -4023,6 +4025,12 @@ def _adjust(
             it, _ = where[sid]
             it.cx += dx
             it.cy += dy
+            moved = True
+    for ref, (dx, dy) in move_element:
+        for sid in resolve(lay, sses, ref):
+            it, k = where[sid]
+            ox, oy = it.offsets[k]
+            it.offsets[k] = (ox + dx, oy + dy)
             moved = True
     if moved:
         for it in items:
@@ -5006,10 +5014,12 @@ def _rosette(sses: list[SSE], sheets: list[Sheet], frame, mode: str, kw: dict) -
     sub["rename"] = {r: v for r, v in (kw.get("rename") or {}).items() if mine(r)}
     sub["swap"] = [(a, b) for a, b in kw.get("swap") or [] if mine(a) and mine(b)]
     sub["move"] = [(r, d) for r, d in kw.get("move") or [] if mine(r)]
+    sub["move_element"] = [(r, d) for r, d in kw.get("move_element") or [] if mine(r)]
     dropped = [  # the user's edits naming a copy's element: not applied (each copy is protomer 0 turned), noted
         *(r for r in kw.get("rename") or {} if not mine(r)),
         *(r for pair in kw.get("swap") or [] for r in pair if not mine(r)),
         *(r for r, _ in kw.get("move") or [] if not mine(r)),
+        *(r for r, _ in kw.get("move_element") or [] if not mine(r)),
     ]
     sub["bridges"] = [b for b in kw.get("bridges") or [] if b[0] in ids0 and b[2] in ids0]
     sub["domains"] = [(name, [i for i in ids if i in ids0]) for name, ids in kw.get("domains") or []]
@@ -5209,6 +5219,7 @@ def build_layout(
     rename: dict[str, str] | None = None,
     swap: list[tuple[str, str]] | None = None,
     move: list[tuple[str, tuple[float, float]]] | None = None,
+    move_element: list[tuple[str, tuple[float, float]]] | None = None,
     keep_depth: bool = False,
     na_cropped: bool = False,
     template: str | None = None,
@@ -5306,6 +5317,7 @@ def build_layout(
     if isinstance(frame, RosetteFrame):  # a Cn assembly seen down its axis: protomer 0 laid out, the copies turned
         given = dict(attract=attract, contacts=contacts, nucleic=nucleic, style=style, bridges=bridges)
         given.update(domains=domains, partial=partial, rename=rename, swap=swap, move=move, keep_depth=keep_depth)
+        given.update(move_element=move_element)
         given.update(na_cropped=na_cropped, template=template, copies=copies, relabel=relabel, names=names, over=over)
         given.update(level=level, band=band, upright=upright, alike_first=alike_first, let_go=let_go)
         given.update(flat=flat, on_face=on_face, slab=slab, bounds=bounds, domain_sides=domain_sides, nearer=nearer)
@@ -5671,8 +5683,8 @@ def build_layout(
         _adjust(items, named, sses, relabel, [], [])
     if names is not None:  # conventional names (names.apply_names): before the user's own
         names(named, sses)
-    if rename or swap or move:
-        _adjust(items, named, sses, rename or {}, swap or [], move or [], joints, walls, kept)
+    if rename or swap or move or move_element:
+        _adjust(items, named, sses, rename or {}, swap or [], move or [], joints, walls, kept, move_element or [])
     hand = None  # element_widths (elstyle): resolved against the labels as drawn, after the user's renames
     if style.element_widths:
         from .elstyle import WIDTHS, resolve_all, widths

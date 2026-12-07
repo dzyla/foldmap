@@ -7,6 +7,7 @@ Streamlit comes in through Workspace.st (app.main imports it); app is imported i
 
 from __future__ import annotations
 
+import functools
 import html
 import json
 import logging
@@ -139,6 +140,7 @@ def figure_view(ws: Workspace) -> None:
                 "path": ws.path,
                 "blob": target,
                 "svg": result["svg"],
+                "edit": result.get("edit"),  # the drag editor's data (drag_editor)
                 "files": tuple(sorted(result["files"].items())) or None,
                 "scope": result.get("scope"),
                 "png_dpi": result.get("png_dpi"),  # the download button's label
@@ -162,7 +164,11 @@ def figure_view(ws: Workspace) -> None:
     scope_bar(ws, good.get("scope"), good["blob"])
     with st.container(key="canvas"):
         background = json.loads(good["blob"]).get("background", "#ffffff")
-        st.markdown(figure_card(good["svg"], background, ws.name), unsafe_allow_html=True)
+        card = figure_card(good["svg"], background, ws.name)
+        if good.get("edit") and ss.get("drag_edit"):  # the switch is under Edit layout (app_controls)
+            drag_editor(ws, good, card)
+        else:
+            st.markdown(card, unsafe_allow_html=True)
         made = app_edits.provenance_caption(result.get("provenance", []), heading=False) if result else ""
         if result and result.get("like_note"):  # drawn like a reference: how it matched, or why not (Draw like…)
             st.caption(shown(result["like_note"], limit=2000, paths=not local_files()))
@@ -185,6 +191,86 @@ def figure_view(ws: Workspace) -> None:
         missing_files(ws)
         if ss.get("check_contacts") and ss.get("na_chains"):
             contacts_check(ws, good["blob"])
+
+
+_DRAG_CSS = """
+.fm-drag-bar {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;font-size:0.85rem}
+.fm-drag-bar .fm-drag-count {margin-right:auto;opacity:.75}
+.fm-drag-bar button {font:inherit;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;
+  border-radius:6px;padding:2px 10px;cursor:pointer}
+.fm-drag-bar button.fm-apply {background:#1D5FA8;border-color:#1D5FA8;color:#fff}
+.fm-drag-bar button:disabled {opacity:.4;cursor:default}
+.fm-drag svg {display:block;width:100%;height:auto;max-height:80vh;touch-action:none;user-select:none}
+.fm-drag svg [id^="strand:"], .fm-drag svg [id^="helix:"], .fm-drag svg [id^="eta:"],
+.fm-drag svg [id^="label:"] {cursor:move}
+.fm-drag svg.edited [id^="loop:"], .fm-drag svg.edited [id^="loop-arrow:"], .fm-drag svg.edited [id^="loopcase:"],
+.fm-drag svg.edited [id^="loop-seg:"] {opacity:.3}
+.fm-drag svg .fm-swapped {filter:drop-shadow(0 0 2px #1D5FA8)}
+"""
+_DRAG_JS = """
+export default function (component) {
+  const { data, parentElement, setTriggerValue } = component;
+  if (!data || !data.meta) return;
+  let host = parentElement.querySelector('.fm-drag');
+  if (!host) { host = document.createElement('div'); host.className = 'fm-drag'; parentElement.appendChild(host); }
+  if (host.fmSig === data.sig) return;  // the same figure: the edits in progress stay
+  if (host.fmEditor) host.fmEditor.destroy();
+  host.fmSig = data.sig;
+  host.innerHTML = '<div class="fm-drag-bar"><span class="fm-drag-count"></span><button class="fm-undo">Undo</button>'
+    + '<button class="fm-reset">Reset</button><button class="fm-apply">Apply and redraw</button></div>' + data.card;
+  const svg = host.querySelector('svg'), q = s => host.querySelector(s);
+  const ed = FoldmapEdit.attach(svg, data.meta, {
+    active: () => true,
+    toSvg(ev) {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    },
+    changed: show,
+  });
+  host.fmEditor = ed;
+  function show() {
+    const n = ed.count();
+    const idle = 'Drag an element to move it alone (Shift: its whole block), or drop it on another to swap the two.';
+    q('.fm-drag-count').textContent = n ? n + (n === 1 ? ' edit' : ' edits') + ' not yet applied' : idle;
+    q('.fm-undo').disabled = !n; q('.fm-reset').disabled = !n; q('.fm-apply').disabled = !n;
+    svg.classList.toggle('edited', n > 0);
+  }
+  q('.fm-undo').onclick = () => ed.undo();
+  q('.fm-reset').onclick = () => ed.reset();
+  q('.fm-apply').onclick = () => {
+    const e = ed.edits();
+    setTriggerValue('edits', { move: e.move, move_element: e.element, swap: e.swap });
+  };
+  show();
+}
+"""
+
+
+@functools.cache
+def _drag_component():
+    """The drag editor (editor.EDITOR_JS) as a Streamlit component: the figure, its edits sent back on Apply."""
+    import streamlit as st
+
+    from foldmap.editor import EDITOR_JS
+
+    return st.components.v2.component("foldmap_drag", css=_DRAG_CSS, js=EDITOR_JS + _DRAG_JS, isolate_styles=False)
+
+
+def drag_editor(ws: Workspace, good: dict, card: str) -> None:
+    """The figure with drag-and-drop editing (editor): Apply writes the moves and swaps to the Move and Swap
+    settings (app_edits.apply_drag) and redraws, automatic redrawing on or off."""
+    from foldmap.app import current_blob
+
+    ss = ws.ss
+
+    def applied() -> None:
+        edits = (ss.get("drag_editor") or {}).get("edits")
+        if app_edits.apply_drag(ss, edits):
+            ss["drawn_blob"] = current_blob(ss)
+
+    _drag_component()(
+        data={"meta": good["edit"], "card": card, "sig": good["blob"]}, key="drag_editor", on_edits_change=applied
+    )
 
 
 DOMAINS_EDIT = "Edit Domains to remove them; an edit there checks every range."  # the layout file's domains are

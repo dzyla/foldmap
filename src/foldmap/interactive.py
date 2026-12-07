@@ -17,6 +17,7 @@ import gemmi
 import numpy as np
 
 from . import CREDIT
+from .editor import EDITOR_JS, edit_meta
 from .io import read_model
 from .render import INTERACTION_ONE, backbone_colours, chain_colors, draw, element_colours, save_svg
 from .route import route_loops
@@ -636,6 +637,45 @@ _APP = r"""
 })();
 """
 
+_EDIT_APP = r"""
+(function () {  // the topology's edit mode: drag to move, drop on another element to swap (editor.EDITOR_JS)
+  const data = JSON.parse(document.getElementById('topo-data').textContent), meta = data.edit;
+  const btn = document.getElementById('edit'), bar = document.getElementById('editbar');
+  if (!meta || !Object.keys(meta.refs).length) { btn.hidden = true; return; }
+  const stage = document.getElementById('stage'), svg = stage.querySelector('svg');
+  const count = document.getElementById('editcount'), undo = document.getElementById('editundo');
+  const reset = document.getElementById('editreset'), cmd = document.getElementById('editcmd');
+  const structure = meta.doc.structure, stem = structure.replace(/\.[^.]*$/, '') || 'figure';
+  const file = stem + '.layout.yaml';
+  cmd.textContent = 'foldmap plot ' + structure + ' --layout-file ' + file + ' -o ' + stem + '.svg';
+  let on = false;
+  const ed = FoldmapEdit.attach(svg, meta, {
+    active: () => on,
+    toSvg(ev) { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); },
+    changed: show,
+  });
+  function show() {
+    const n = ed.count();
+    count.textContent = n ? n + (n === 1 ? ' edit' : ' edits') + ', not yet drawn' : 'No edits';
+    undo.disabled = !n; reset.disabled = !n;
+    svg.classList.toggle('edited', n > 0);
+  }
+  btn.onclick = () => {
+    on = !on; btn.setAttribute('aria-pressed', String(on)); bar.hidden = !on; stage.classList.toggle('editing', on);
+  };
+  undo.onclick = () => ed.undo();
+  reset.onclick = () => ed.reset();
+  document.getElementById('editsave').onclick = () => {
+    const text = '# foldmap layout file: draw it with\n# ' + cmd.textContent + '\n' + FoldmapEdit.yaml(ed.document());
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/x-yaml' }));
+    a.download = file; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  show();
+})();
+"""
+
 _CSS = """
 :root { --bg: #eef1f4; --panel: #ffffff; --ink: #1d2733; --muted: #5d6877; --line: #d5dce3; --accent: #ff6a00;
         --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --mono: "IBM Plex Mono", Menlo, monospace;
@@ -678,6 +718,21 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 #stage svg [id^="na:stem:"], #stage svg [id^="na:label:"], #stage svg [id^="na:run:"], #stage svg [id^="na:curve:"],
 #stage svg [id^="hbond:"], #stage svg [id^="ia:"] { cursor: pointer }
 #stage svg [id^="loopcase:"] { pointer-events: none }  /* a loop's white casing: clicks reach its click target */
+#stage.editing svg [id^="strand:"], #stage.editing svg [id^="helix:"], #stage.editing svg [id^="eta:"],
+#stage.editing svg [id^="label:"] { cursor: move }
+#stage svg.edited [id^="loop:"], #stage svg.edited [id^="loop-arrow:"], #stage svg.edited [id^="loopcase:"],
+#stage svg.edited [id^="loop-seg:"] { opacity: .3 }
+#stage svg .fm-swapped { filter: drop-shadow(0 0 2px var(--accent)) }
+.tools button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink) }
+#editbar { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; font-size: 12.5px; color: var(--muted) }
+#editbar p { margin: 0 0 4px }
+#editbar .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+#editbar button { font: 12px var(--sans); border: 1px solid var(--line); background: #f7f9fb; color: var(--ink);
+                  border-radius: 5px; padding: 2px 10px; cursor: pointer }
+#editbar button:hover:not(:disabled) { border-color: var(--accent) }
+#editbar button:disabled { opacity: .45; cursor: default }
+#editcount { color: var(--ink); margin-right: auto }
+#editcmd { font: 11.5px var(--mono); color: var(--ink); user-select: all; overflow-wrap: anywhere }
 #molpanel { flex: 1.15 }
 #mol { flex: 1; min-height: 200px; position: relative; border-radius: 6px; overflow: hidden; background: #fff }
 #mappanel { flex: 1 }
@@ -999,13 +1054,15 @@ def build_page(
     viewer: str = "molstar",
     provenance_out: list | None = None,
     drawn=None,
+    theme: str = "publication",
     **layout_options,
 ) -> str:
     """The HTML page as a string. viewer: 'molstar' (Mol*, PDBe build) or '3dmol' for the 3D panel.
     provenance_out: a list the figure's provenance items (how it was made) are added to, for the caller to say.
     layout_options go to cli.make_layout (symmetry, assembly, swap, ...). An assembly of two that the figure draws
     as one subunit (below the readability floor: spec.draw_spec) is drawn here as that subunit (spec.below_floor_of;
-    `drawn`: the figure, a callable giving it, or None to draw it to decide)."""
+    `drawn`: the figure, a callable giving it, or None to draw it to decide). theme: the theme `look` derives from,
+    named in the layout file the page's editor saves (editor)."""
     from .cli import make_layout
     from .spec import below_floor_of, held_stderr, release
 
@@ -1023,6 +1080,7 @@ def build_page(
     loops = route_loops(layout, sses, bb)
     fig = draw(layout, loops, sses, title, model=model, look=look)
     svg = _hit_targets(save_svg(fig))
+    edit = edit_meta(fig, layout, sses, Path(path).name, look, {"mode": mode, **layout_options}, layout_options, theme)
     if provenance_out is not None:
         provenance_out.extend(dict(i) for i in getattr(fig, "foldmap_provenance", []))
     colours, _ = element_colours(layout, sses, look)
@@ -1052,6 +1110,7 @@ def build_page(
         "links": _links(layout, loops, sses, bb, look, nt_index),
         "beads": _beads(fig, layout, bb, model),
         "interactions": _interactions(fig),
+        "edit": edit,
     }
     blob = _script_json(data)
     name = html.escape(data["title"])
@@ -1093,8 +1152,14 @@ def build_page(
 same residues light up in all three views · click an element to keep it lit</p></header>
 <main>
   <section class="panel" id="topology"><h2>Topology <span class="tools"><button id="zin" title="zoom in">+</button>
-    <button id="zout" title="zoom out">−</button><button id="zfit" title="fit the whole figure">fit</button></span></h2>
-    <div id="stage">{svg}</div></section>
+    <button id="zout" title="zoom out">−</button><button id="zfit" title="fit the whole figure">fit</button><button id="edit" aria-pressed="false"
+    title="drag elements to move them; drop one on another to swap the two">edit</button></span></h2>
+    <div id="stage">{svg}</div>
+    <div id="editbar" hidden><p>Drag an element to move it alone; hold Shift to move its whole block (a sheet, a helix bundle or a
+    row). Drop an element on another to swap the two. Loops are rerouted when the figure is drawn again.</p>
+    <p class="row"><span id="editcount">No edits</span><button id="editundo">Undo</button>
+    <button id="editreset">Reset</button><button id="editsave">Save layout file</button></p>
+    <p class="row"><code id="editcmd"></code></p></div></section>
   <div class="side">
     <section class="panel" id="molpanel"><h2>3D model <span class="tools"><button id="molreset" title="show the whole
       model">reset view</button></span></h2><div id="mol"></div></section>
@@ -1109,6 +1174,8 @@ same residues light up in all three views · click an element to keep it lit</p>
 <script type="application/json" id="topo-data">{blob}</script>
 <script id="topo-lib">{_LIB}</script>
 <script id="topo-app">{_APP}</script>
+<script id="topo-editor">{EDITOR_JS}</script>
+<script id="topo-edit">{_EDIT_APP}</script>
 </body></html>
 """
 

@@ -524,6 +524,7 @@ def make_layout(
     rename: dict | None = None,
     swap: list | None = None,
     move: list | None = None,
+    move_element: list | None = None,
     up=None,
     view=None,
     domains=None,
@@ -656,6 +657,7 @@ def make_layout(
         rename=dict(rename or {}),
         swap=list(swap or []),
         move=list(move or []),
+        move_element=list(move_element or []),
     )
     kept = set(focus_chains) | set(partial) if focus_chains else None  # the chains focus draws, lent ones included
     for problem in check_references(refs, read_bb, drawn=kept):
@@ -822,6 +824,7 @@ def make_layout(
             rename=rename,
             swap=swap,
             move=move,
+            move_element=move_element,
             keep_depth=mem is not None and mode == "stack",
             na_cropped=na_cropped,
             template=(look or Style()).fold_template,
@@ -1821,7 +1824,7 @@ def make_figure(path, *args, **kwargs):
 
 
 def adjustments(args) -> dict:
-    rename, swap, move = {}, [], []
+    rename, swap, move, move_element = {}, [], [], []
     for item in args.rename:
         ref, sep, name = item.partition("=")
         if not sep or not name:
@@ -1832,16 +1835,19 @@ def adjustments(args) -> dict:
         if len(parts) != 2:
             raise ValueError(f"--swap needs two elements separated by a comma, got {item!r}")
         swap.append((parts[0], parts[1]))
-    for item in args.move:
-        ref, sep, delta = item.partition("=")
-        d = [float(x) for x in delta.split(",")] if sep else []
-        if len(d) != 2:
-            raise ValueError(f"--move needs REF=DX,DY, got {item!r}")
-        move.append((ref, (d[0], d[1])))
+    alone = getattr(args, "move_element", [])  # (the app's editor checks build their own args)
+    for flag, items, out in (("--move", args.move, move), ("--move-element", alone, move_element)):
+        for item in items or []:
+            ref, sep, delta = item.partition("=")
+            d = [float(x) for x in delta.split(",")] if sep else []
+            if len(d) != 2:
+                raise ValueError(f"{flag} needs REF=DX,DY, got {item!r}")
+            out.append((ref, (d[0], d[1])))
     return {
         "rename": rename,
         "swap": swap,
         "move": move,
+        "move_element": move_element,
         "up": _vector(args.up, "up"),
         "view": _vector(args.view, "view"),
     }
@@ -1896,6 +1902,7 @@ def _spec_of(args) -> FigureSpec:
         rename=edits["rename"],
         swap=edits["swap"],
         move=edits["move"],
+        move_element=edits["move_element"],
         colors=getattr(args, "color", None) or [],
         widths=getattr(args, "width", None) or [],
         names=args.names,
@@ -2165,7 +2172,15 @@ def build_parser() -> argparse.ArgumentParser:
             action="append",
             default=[],
             metavar="REF=DX,DY",
-            help="nudge an element (page units, one strand spacing ~1.1), e.g. α2=1,-2 (repeatable)",
+            help="nudge an element with its block (its sheet, helix bundle or row; page units, one strand spacing "
+            "~1.1), e.g. α2=1,-2 (repeatable)",
+        )
+        q.add_argument(
+            "--move-element",
+            action="append",
+            default=[],
+            metavar="REF=DX,DY",
+            help="nudge one element alone, within its sheet, bundle or row (page units), e.g. A=0,1.5 (repeatable)",
         )
         q.add_argument(
             "--color",
@@ -2434,6 +2449,7 @@ _DATA_DEFAULTS = {
     "protomers": None,
     "swap": [],
     "move": [],
+    "move_element": [],
     "up": None,
     "view": None,
     "msa": None,

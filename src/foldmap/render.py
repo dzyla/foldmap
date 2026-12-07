@@ -5563,6 +5563,17 @@ def save_svg(fig: Figure) -> str:
     return text[text.index("<svg") :]
 
 
+def page_map(fig: Figure) -> list[float]:
+    """[sx, x0, sy, y0]: page units to the user units of the figure's SVG (save_svg: points, y down), so that
+    svg_x = x0 + sx * x and svg_y = y0 + sy * y. Read after the figure has been saved (its axes' limits are final);
+    the page axes are the figure's first (draw: one axes over the whole page). For the drag-and-drop editor (editor)."""
+    t = fig.axes[0].transData
+    (ax0, ay0), (ax1, ay1) = t.transform([(0.0, 0.0), (1.0, 1.0)])
+    k = 72.0 / fig.dpi  # display pixels -> points
+    h = fig.get_figheight() * 72.0
+    return [float(ax1 - ax0) * k, float(ax0) * k, -float(ay1 - ay0) * k, h - float(ay0) * k]
+
+
 PNG_DPI = 300  # a PNG's resolution ...
 MAX_PNG_PIXELS = 50_000_000  # ... up to this many pixels (200 MB to draw): a larger page's PNG takes a lower dpi
 
