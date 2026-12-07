@@ -1,6 +1,7 @@
 # foldmap
 
 [![PyPI](https://img.shields.io/pypi/v/foldmap.svg)](https://pypi.org/project/foldmap/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24911411.svg)](https://doi.org/10.5281/zenodo.24911411)
 [![tests](https://github.com/dzyla/foldmap/actions/workflows/tests.yml/badge.svg)](https://github.com/dzyla/foldmap/actions/workflows/tests.yml)
 [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
@@ -1213,20 +1214,24 @@ The README images come from `scripts/gallery.py` (into `docs/images/`).
 
 If you use foldmap in published work, please cite it:
 
-> Zyla, D. *foldmap: publication-grade protein topology diagrams* (2026). https://github.com/dzyla/foldmap
+> Zyla, D. *foldmap: publication-grade protein topology diagrams* (2026). Zenodo.
+> https://doi.org/10.5281/zenodo.24911411
 
 ```bibtex
 @software{zyla_foldmap_2026,
   author  = {Zyla, Dawid},
   title   = {foldmap: publication-grade protein topology diagrams},
   year    = {2026},
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.24911411},
   url     = {https://github.com/dzyla/foldmap},
   license = {AGPL-3.0-or-later}
 }
 ```
 
 GitHub's "Cite this repository" button gives the same reference (from [`CITATION.cff`](CITATION.cff)). Each
-release is archived on Zenodo with its own DOI; please cite the version you used. How a release is made:
+release is archived on Zenodo with its own DOI ([all versions](https://doi.org/10.5281/zenodo.24911411); 1.0.1 is
+[10.5281/zenodo.24911412](https://doi.org/10.5281/zenodo.24911412)); please cite the version you used. How a release is made:
 [`RELEASING.md`](RELEASING.md).
 
 ## License

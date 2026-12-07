@@ -325,6 +325,7 @@ def summarize(rows: list[dict], out_dir: pathlib.Path, n_target: int, seed: int,
         "layout_beats_seq": f"{sum(1 for r in trio if r['rho3'] > r['rho3_seq'])}/{len(trio)}",
         "rho2_proj": stats([r["rho2_proj"] for r in ok if r.get("rho2_proj") is not None]),
         "meta": RUN_META,
+        "source_stamp": RUN_META.get("source_stamp"),
         "runtime_s": stats(times),
         "dssp_agree": stats(dssps),
         "na_f1": stats(f1s),
@@ -387,8 +388,10 @@ def main() -> None:
     import socket
 
     import foldmap
+    from foldmap.source_stamp import source_stamp
 
     RUN_META.update(
+        source_stamp=source_stamp(__file__),
         foldmap_version=foldmap.__version__,
         foldmap_file=str(foldmap.__file__),
         commit=args.commit,
@@ -403,11 +406,11 @@ def main() -> None:
         prev = json.loads(args.ids_file.read_text(encoding="utf-8"))
         args.seed = prev["seed"]
         sample = [str(x).upper() for x in prev["ids"]]
-        (args.out / "sample_ids.json").write_text(json.dumps(prev))
+        (args.out / "sample_ids.json").write_text(json.dumps(prev), encoding="utf-8")
         print(f"Rerunning {len(sample)} IDs from {args.ids_file} (seed {args.seed})", flush=True)
     else:
         sample = None
-    (args.out / "meta.json").write_text(json.dumps(RUN_META, indent=2))
+    (args.out / "meta.json").write_text(json.dumps(RUN_META, indent=2), encoding="utf-8")
     excluded = collect_excluded_ids(args.repo) if sample is None else set()
     for ef in args.exclude_file:
         data = json.loads(pathlib.Path(ef).read_text(encoding="utf-8"))
@@ -420,7 +423,8 @@ def main() -> None:
         rng = random.Random(args.seed)
         sample = rng.sample(pool, min(args.n, len(pool)))
         (args.out / "sample_ids.json").write_text(
-            json.dumps({"seed": args.seed, "n": len(sample), "excluded": len(excluded), "ids": sample})
+            json.dumps({"seed": args.seed, "n": len(sample), "excluded": len(excluded), "ids": sample}),
+            encoding="utf-8",
         )
         print(
             f"Sampled {len(sample)} unseen PDBs from {len(pool)} eligible RCSB entries (total PDB={len(all_ids)})",

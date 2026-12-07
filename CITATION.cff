@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use foldmap in your work, please cite it as below. Each release is archived on Zenodo with its own DOI."
 title: "foldmap: publication-grade protein topology diagrams"
+doi: 10.5281/zenodo.24911411
 type: software
 repository-code: "https://github.com/dzyla/foldmap"
 url: "https://github.com/dzyla/foldmap"

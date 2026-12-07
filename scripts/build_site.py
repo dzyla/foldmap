@@ -362,7 +362,7 @@ def _validation() -> dict:
     for sample in sorted(VALIDATION.glob("sample*")):
         with gzip.open(sample / "results.jsonl.gz", "rt") as fh:
             rows.append([json.loads(line) for line in fh if line.strip()])
-        metas.append(json.loads((sample / "meta.json").read_text()))
+        metas.append(json.loads((sample / "meta.json").read_text(encoding="utf-8")))
     if not rows:
         return {}
     allr = [r for rs in rows for r in rs]
