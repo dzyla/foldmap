@@ -127,7 +127,14 @@ FIGURES = [
         ["na_style=beads", "color_by=sequence"],
         {},
     ),
-    ("fab-antigen-6zs5", "6ZS5.cif", "Fab–antigen complex (6ZS5) · disulfides and N-glycans", "publication", [], {}),
+    (
+        "uromodulin-6zs5",
+        "6ZS5.cif",
+        "Uromodulin filament core (6ZS5) · ZP-N and ZP-C, disulfides, N-glycans",
+        "publication",
+        [],
+        {},
+    ),
 ]
 
 # Large figures whose letters would be unreadable at the default 110 dpi

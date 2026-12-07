@@ -76,8 +76,8 @@ mirror images, conventional names and domain colours); and a redesigned app.
 <tr>
 <td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/trna-beads.png" alt="tRNA-Phe as nucleotide beads coloured from 5 prime to 3 prime"><br>
 <sub><b>Tertiary RNA structure.</b> tRNA-Phe (1EHZ), <code>--set na_style=beads --set color_by=sequence</code>: the layout follows the L-shaped tertiary structure rather than the cloverleaf secondary structure; tertiary base pairs are marked.</sub></td>
-<td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/fab-antigen-6zs5.png" alt="Fab-antigen complex with disulfides and N-glycans"><br>
-<sub><b>Antibodies and glycans.</b> Fab–antigen complex (6ZS5): Ig β-sandwiches as sheet panels, disulfides as bars, N-glycans in SNFG notation.</sub></td>
+<td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/uromodulin-6zs5.png" alt="Uromodulin filament core with ZP-N and ZP-C domains, disulfides and N-glycans"><br>
+<sub><b>Filaments and glycans.</b> Human uromodulin filament core (6ZS5): ZP-N and ZP-C β-sandwiches of two subunits as sheet panels, disulfides as bars, N-glycans in SNFG notation.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/t4-lysozyme-domains.png" alt="T4 lysozyme with N- and C-lobe domain panels"><br>

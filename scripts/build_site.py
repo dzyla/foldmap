@@ -268,7 +268,8 @@ SHOWCASE = [
     ),
     (
         "6ZS5",
-        "Fab–antigen complex, with disulfides and N-glycans (SNFG symbols).",
+        "Human uromodulin filament core: ZP-N and ZP-C domains of two subunits, with disulfides and N-glycans "
+        "(SNFG symbols).",
         "6ZS5.cif",
         "publication",
         [],
