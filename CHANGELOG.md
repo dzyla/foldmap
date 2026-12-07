@@ -3,6 +3,13 @@
 All notable changes to foldmap. Versions follow [semantic versioning](https://semver.org); each release is archived
 on Zenodo with its own DOI.
 
+## Unreleased
+
+- **Documentation**: a new README and website. The website opens with each element sliding from its 3D projection to
+  the figure, shows the whole-assembly figures of the preprint, and reports the unseen validation, whose sample lists,
+  per-entry results and runner are now in the repository (`docs/validation/unseen20k`, `scripts/unseen_validation.py`).
+  README gallery re-rendered with 1.0.1.
+
 ## 1.0.1 (2026-12-06)
 
 The release the foldmap preprint describes. Its validation (two disjoint samples of 10,000 unseen PDB entries) was

@@ -1,48 +1,82 @@
 # foldmap
 
+[![PyPI](https://img.shields.io/pypi/v/foldmap.svg)](https://pypi.org/project/foldmap/)
 [![tests](https://github.com/dzyla/foldmap/actions/workflows/tests.yml/badge.svg)](https://github.com/dzyla/foldmap/actions/workflows/tests.yml)
 [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-**Publication-grade topology diagrams of proteins, DNA and RNA, straight from a PDB/mmCIF file, a PDB ID or an
-AlphaFold model.**
+**Topology diagrams of proteins, DNA and RNA and their assemblies, projected from the 3D structure.**
 
-**Try it in the browser: <https://foldmap.streamlit.app>** · **Website and theme gallery:
-<https://dzyla.github.io/foldmap/>**
+**Try it in the browser: <https://foldmap.streamlit.app>** · **Website: <https://dzyla.github.io/foldmap/>**
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/projection-to-figure.gif" width="640"
+alt="T4 lysozyme: helices and strands slide from their 3D projection to the finished foldmap figure">
+<br><sub>T4 lysozyme (2LZM). Each element starts where the 3D structure puts it and moves only as far as needed to
+clear the others; then the loops are routed and the figure is drawn.</sub>
+</p>
 
 ```bash
 pip install foldmap
-foldmap plot 1LMB -o lambda.svg
+foldmap plot 2LZM -o lysozyme.svg
 ```
 
-foldmap reads the structure, assigns secondary structure, finds β-sheets, helix bundles, base pairs and symmetry,
-and lays the elements out as a clean 2D map: coiled-ribbon helices, strand arrows and 3₁₀ helices on one consistent
-scale, DNA and RNA as stems and ladders beside the protein that holds them, with loops and strands routed around
-everything else. The same input always gives the same figure. It also draws the sequence with the secondary
-structure on top, alone or over a multiple sequence alignment.
+A topology diagram shows which helices and strands a molecule is built from, the order the chain visits them and
+how they pack. Most are still drawn by hand, because automatic tools draw one protein chain at a time on a fixed
+template and leave out the DNA, RNA, membranes, ligands and symmetry mates a structure is usually studied for.
+foldmap draws all of it in one figure, and it lays the figure out from the structure itself:
 
-New in 1.0 (all changes: [`CHANGELOG.md`](CHANGELOG.md)):
+- **Projected, not templated.** Every element is placed where the 3D structure puts it, seen through a frame chosen
+  for the architecture (the dyad of a dimer, the axis of a ring or filament, the DNA of a protein–DNA complex, the
+  normal of a membrane), and then moved only as far as legibility requires. Elements that are neighbours in 3D stay
+  neighbours on the page, so two related structures drawn independently come out alike.
+- **The whole assembly in one figure.** Proteins, DNA and RNA stems and junctions, nucleosome DNA round its histones,
+  membranes, ligands and metals tethered to the residues that hold them, glycans in SNFG symbols, disulfides, and
+  symmetry copies drawn alike. Large assemblies are drawn as one subunit with the parts of its neighbours that
+  complete its fold.
+- **Checked against the structure.** Every figure is checked for overlapping elements and colliding text, for
+  sheets and barrels drawn with their real pairing, and for residue marks at their residues. The same input always
+  gives the same figure, on Linux, macOS and Windows.
+- **Wherever you work.** A web app with no installation, a command line, a Python API, and an MCP server that AI
+  agents can call. Figures are SVG with real text, PDF or PNG, plus a layout file to edit by hand and an interactive
+  page linking the diagram to a 3D view.
 
-- **DNA and RNA drawn as their fold**: stems, hairpins, pseudoknots and junctions, nucleosome DNA round its histones,
-  contact beads checked against the file, protein–nucleic acid hydrogen bonds on request, new `bases` (base-coloured
-  half-rungs) and `beads` (circular nucleotide badges) stem styles, `C1′–C1′` / `CA–C1′` contact maps in the
-  interactive viewer, and older PDB v2 RNA (`C1*`/`O3*`/`O1P`) support.
-- **Figures that follow the published conventions**: TIM barrels and Rossmann folds as a βα row, kinked helices
-  split (globin A/B), bulged strands kept whole, chromophores kept in the chain, symmetric dimers drawn as mirror
-  images (a two-fold assembly of one-chain copies seen from the side of its dyad, one copy the other's mirror image), conventional names (`--names`) and domain colours with a domain bar.
-- **A redesigned app** at <https://foldmap.streamlit.app>: one box to start, share links, light and dark themes,
-  every option in tidy sections, downloads built from the figure on screen.
+### Tested on 20,000 PDB entries it had never seen
 
-<table>
-<tr>
-<td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/lambda-repressor-dna.png" alt="Topology of the lambda repressor dimer bound to its operator DNA"></td>
-<td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/ncrna-30qm.png" alt="DRT10 reverse transcriptase with its non-coding RNA drawn as six stems"></td>
-</tr>
-</table>
+Two random samples of 10,000 PDB entries, excluding every structure used in development, were drawn with foldmap
+1.0.1 and default settings ([per-entry results](docs/validation/unseen20k/)). The second sample was held out from
+all work on the code.
+
+| | |
+| --- | --- |
+| Entries drawn within 90 s | 99.0% of 19,961, no errors (the 199 slower ones are large assemblies, median 77 chains) |
+| Figures with no overlapping elements | 100% (held-out sample) |
+| Figures with no colliding text | 99.5% (held-out sample) |
+| Time per figure | 0.75 s median, one CPU core |
+| Secondary structure agreeing with mkdssp | 99.98% of residues on average |
+| Canonical base pairs agreeing with RNApolis | median F1 1.00 over 1,400 nucleic-acid entries |
+| Rank correlation of element distances, 3D vs page | 0.70 median (raw projection 0.91, sequence-ordered line 0.45) |
+
+New in 1.0 (all changes: [`CHANGELOG.md`](CHANGELOG.md)): DNA and RNA drawn as their fold (stems, pseudoknots,
+junctions, nucleosome DNA, protein–nucleic acid hydrogen bonds, `bases` and `beads` stem styles); figures that follow
+the published conventions (TIM barrels and Rossmann folds as a βα row, kinked helices split, symmetric dimers as
+mirror images, conventional names and domain colours); and a redesigned app.
 
 ## Gallery
 
 <table>
+<tr>
+<td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/nucleosome-1kx5.png" alt="Nucleosome core particle with its DNA wrapped round eight histones"><br>
+<sub><b>Bent DNA.</b> The nucleosome core particle (1KX5): eight histones and their DNA, 146 base pairs in 22 straight pieces cut where the duplex axis turns, wrapped as in the structure.</sub></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/lambda-hbonds.png" alt="Lambda repressor dimer on DNA with protein-DNA hydrogen bonds"><br>
+<sub><b>Protein–DNA contacts.</b> λ repressor on its operator (1LMB), <code>--set hbonds=na --set hbond_max=16</code>: the two protomers as mirror images about the operator's dyad, the 16 shortest of 30 protein–DNA hydrogen bonds as dashed lines.</sub></td>
+</tr>
+<tr>
+<td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/trna-beads.png" alt="tRNA-Phe as nucleotide beads coloured from 5 prime to 3 prime"><br>
+<sub><b>RNA as it folds.</b> tRNA-Phe (1EHZ), <code>--set na_style=beads --set color_by=sequence</code>: the L shape of the molecule, tertiary base pairs marked, rather than the textbook cloverleaf.</sub></td>
+<td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/fab-antigen-6zs5.png" alt="Fab-antigen complex with disulfides and N-glycans"><br>
+<sub><b>Antibodies and glycans.</b> A Fab–antigen complex (6ZS5): Ig sandwiches as sheet panels, disulfides as bars, N-glycans in SNFG symbols.</sub></td>
+</tr>
 <tr>
 <td width="50%"><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/t4-lysozyme-domains.png" alt="T4 lysozyme with N- and C-lobe domain panels"><br>
 <sub><b>Domains.</b> T4 lysozyme (2LZM), journal theme: named domain panels, each kept together, elements in domain colours and a domain bar in residue order.</sub></td>
@@ -90,12 +124,6 @@ New in 1.0 (all changes: [`CHANGELOG.md`](CHANGELOG.md)):
 <sub><b>RNA folds.</b> tRNA-Phe (1EHZ), arms named from <code>docs/names/1EHZ-trna.yaml</code>: four stems as ladders with their loops and base letters, the tertiary pair marked by tie letters.</sub></td>
 <td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/ncrna-30qm.png" alt="DRT10 RT-ncRNA complex with six RNA stems drawn as ladders beside and between the two protomers"><br>
 <sub><b>RNA–protein complexes.</b> DRT10 RT–ncRNA (30QM): the 121-nt ncRNA's six stems (P1–P6) as ladders beside and between the two RT protomers, contact beads in the colour of the chain that touches them.</sub></td>
-</tr>
-<tr>
-<td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/lambda-hbonds.png" alt="Lambda repressor dimer on DNA with protein-DNA hydrogen bonds as dashed lines"><br>
-<sub><b>Hydrogen bonds.</b> λ repressor (1LMB), <code>--set hbonds=na --set hbond_max=16</code>: the 16 shortest of 30 protein–DNA hydrogen bonds as dashed lines.</sub></td>
-<td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/nucleosome-1kx5.png" alt="Nucleosome core particle with the DNA as a chain of straight duplex pieces round the histones"><br>
-<sub><b>Bent DNA.</b> Nucleosome (1KX5): 146 base pairs in 22 straight pieces round the histones.</sub></td>
 </tr>
 <tr>
 <td><img src="https://raw.githubusercontent.com/dzyla/foldmap/main/docs/images/measles-f-trimer.png" alt="Measles fusion protein trimer with one protomer highlighted"><br>

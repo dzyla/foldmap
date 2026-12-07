@@ -1,0 +1,1107 @@
+{
+  "n_target": 10000,
+  "n_done": 10000,
+  "seed": 20261205,
+  "elapsed_s": 672.6,
+  "rate_per_s": 14.87,
+  "counts": {
+    "ok": 9892,
+    "skipped_expected": 17,
+    "download_error": 0,
+    "timeout": 91,
+    "error": 0
+  },
+  "quality_on_ok": {
+    "zero_overlaps": "9892/9892 (100.00%)",
+    "zero_text_collisions": "9839/9892 (99.46%)",
+    "zero_science_fails": "9876/9892 (99.84%)",
+    "zero_fallbacks": "9561/9892 (96.65%)"
+  },
+  "proj_r": {
+    "n": 9518,
+    "median": 0.7663,
+    "mean": 0.7243,
+    "p10": 0.4922,
+    "p90": 0.9028,
+    "min": -0.9898,
+    "max": 1.0
+  },
+  "rho3": {
+    "n": 9518,
+    "median": 0.7014,
+    "mean": 0.6833,
+    "p10": 0.4875,
+    "p90": 0.8588,
+    "min": -1.0,
+    "max": 1.0
+  },
+  "paired_n": 9518,
+  "rho3_layout_paired": {
+    "n": 9518,
+    "median": 0.7014,
+    "mean": 0.6833,
+    "p10": 0.4875,
+    "p90": 0.8588,
+    "min": -1.0,
+    "max": 1.0
+  },
+  "rho3_proj_paired": {
+    "n": 9518,
+    "median": 0.9135,
+    "mean": 0.8722,
+    "p10": 0.6921,
+    "p90": 0.9786,
+    "min": -1.0,
+    "max": 1.0
+  },
+  "rho3_seq_paired": {
+    "n": 9518,
+    "median": 0.4545,
+    "mean": 0.4277,
+    "p10": 0.1716,
+    "p90": 0.6451,
+    "min": -0.9258,
+    "max": 0.9918
+  },
+  "rho3_minus_proj": {
+    "n": 9518,
+    "median": -0.1641,
+    "mean": -0.1889,
+    "p10": -0.3541,
+    "p90": -0.0572,
+    "min": -2.0,
+    "max": 1.0
+  },
+  "layout_beats_seq": "8761/9518",
+  "rho2_proj": {
+    "n": 9518,
+    "median": 0.76,
+    "mean": 0.7185,
+    "p10": 0.4903,
+    "p90": 0.8935,
+    "min": -1.0,
+    "max": 1.0
+  },
+  "meta": {
+    "foldmap_version": "1.0.1",
+    "foldmap_file": "/home/dzyla/foldmap/src/foldmap/__init__.py",
+    "commit": "91242317736b5d8f32dc597778057eeace7fb796",
+    "host": "gpu-desktop",
+    "python": "3.13.13",
+    "started_utc": "2026-12-07T00:09:48Z",
+    "workers": 64,
+    "timeout_s": 90,
+    "ids_file": "/tmp/claude-1000/s/308299766581/scratchpad/valrun/ids_w2.json"
+  },
+  "runtime_s": {
+    "n": 9892,
+    "median": 0.7425,
+    "mean": 2.0504,
+    "p10": 0.212,
+    "p90": 3.7859,
+    "min": 0.014,
+    "max": 86.963
+  },
+  "dssp_agree": {
+    "n": 9654,
+    "median": 1.0,
+    "mean": 0.9999,
+    "p10": 1.0,
+    "p90": 1.0,
+    "min": 0.9403,
+    "max": 1.0
+  },
+  "na_f1": {
+    "n": 702,
+    "median": 1.0,
+    "mean": 0.9777,
+    "p10": 0.9412,
+    "p90": 1.0,
+    "min": 0.1463,
+    "max": 1.0
+  },
+  "top_errors": [],
+  "top_timeouts": [
+    {
+      "pdb": "4V7X",
+      "status": "timeout",
+      "t": 91.91
+    },
+    {
+      "pdb": "7K54",
+      "status": "timeout",
+      "t": 90.41
+    },
+    {
+      "pdb": "9SL6",
+      "status": "timeout",
+      "t": 90.61
+    },
+    {
+      "pdb": "4V7Y",
+      "status": "timeout",
+      "t": 90.3
+    },
+    {
+      "pdb": "9CAI",
+      "status": "timeout",
+      "t": 90.69
+    },
+    {
+      "pdb": "9GYT",
+      "status": "timeout",
+      "t": 90.99
+    },
+    {
+      "pdb": "5T0C",
+      "status": "timeout",
+      "t": 90.24
+    },
+    {
+      "pdb": "31FY",
+      "status": "timeout",
+      "t": 90.69
+    },
+    {
+      "pdb": "7AOR",
+      "status": "timeout",
+      "t": 90.22
+    },
+    {
+      "pdb": "6QZ0",
+      "status": "timeout",
+      "t": 90.56
+    },
+    {
+      "pdb": "9TKQ",
+      "status": "timeout",
+      "t": 90.31
+    },
+    {
+      "pdb": "5T2A",
+      "status": "timeout",
+      "t": 90.25
+    },
+    {
+      "pdb": "4V97",
+      "status": "timeout",
+      "t": 90.43
+    },
+    {
+      "pdb": "8P16",
+      "status": "timeout",
+      "t": 90.28
+    },
+    {
+      "pdb": "6WDI",
+      "status": "timeout",
+      "t": 90.2
+    },
+    {
+      "pdb": "9IJJ",
+      "status": "timeout",
+      "t": 90.42
+    },
+    {
+      "pdb": "23WI",
+      "status": "timeout",
+      "t": 90.25
+    },
+    {
+      "pdb": "4WSM",
+      "status": "timeout",
+      "t": 90.88
+    },
+    {
+      "pdb": "8I9T",
+      "status": "timeout",
+      "t": 90.41
+    },
+    {
+      "pdb": "8ZGY",
+      "status": "timeout",
+      "t": 90.3
+    },
+    {
+      "pdb": "7RQ8",
+      "status": "timeout",
+      "t": 90.64
+    },
+    {
+      "pdb": "6CAE",
+      "status": "timeout",
+      "t": 90.31
+    },
+    {
+      "pdb": "5LZC",
+      "status": "timeout",
+      "t": 90.26
+    },
+    {
+      "pdb": "6OT3",
+      "status": "timeout",
+      "t": 90.37
+    },
+    {
+      "pdb": "9WW5",
+      "status": "timeout",
+      "t": 90.13
+    }
+  ],
+  "top_overlaps": [],
+  "top_sci_fails": [
+    {
+      "pdb": "9E79",
+      "status": "ok",
+      "t": 0.875,
+      "n_sse": 52,
+      "n_stems": 0,
+      "n_chains": 3,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 0: 7 barrel strands drawn, the pairing cycle has 9",
+          "sheet 1: 7 barrel strands drawn, the pairing cycle has 9"
+        ]
+      },
+      "proj_r": 0.6535,
+      "rho3": 0.702,
+      "rho3_proj": 0.9107,
+      "rho3_seq": 0.5409,
+      "rho2_proj": 0.6723,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "4D19",
+      "status": "ok",
+      "t": 3.128,
+      "n_sse": 80,
+      "n_stems": 0,
+      "n_chains": 4,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S1": [
+          "sheet 2: A2:107-111 | A2:257-259 drawn side by side with no bridge",
+          "sheet 2: A2:107-111 | A3:2-20 (ghost) drawn side by side with no bridge"
+        ],
+        "S3": [
+          "sheet 0: 24 barrel strands drawn, the pairing cycle has 16"
+        ]
+      },
+      "proj_r": 0.2503,
+      "rho3": 0.2974,
+      "rho3_proj": 0.6655,
+      "rho3_seq": 0.1969,
+      "rho2_proj": 0.3206,
+      "dssp_agree": 0.9864,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "8EN1",
+      "status": "ok",
+      "t": 1.578,
+      "n_sse": 62,
+      "n_stems": 0,
+      "n_chains": 4,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 1: 7 barrel strands drawn, the pairing cycle has 6"
+        ]
+      },
+      "proj_r": 0.4018,
+      "rho3": 0.5615,
+      "rho3_proj": 0.6585,
+      "rho3_seq": 0.354,
+      "rho2_proj": 0.5518,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "4MB8",
+      "status": "ok",
+      "t": 3.778,
+      "n_sse": 72,
+      "n_stems": 0,
+      "n_chains": 4,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S1": [
+          "sheet 2: D:117-122 | B:15-34 (ghost) drawn side by side with no bridge",
+          "sheet 2: D:117-122 | D:265-267 drawn side by side with no bridge"
+        ],
+        "S3": [
+          "sheet 0: 24 barrel strands drawn, the pairing cycle has 16"
+        ]
+      },
+      "proj_r": 0.2038,
+      "rho3": 0.2462,
+      "rho3_proj": 0.6573,
+      "rho3_seq": 0.3476,
+      "rho2_proj": 0.2504,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "8WAL",
+      "status": "ok",
+      "t": 36.46,
+      "n_sse": 882,
+      "n_stems": 6,
+      "n_chains": 47,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 18: 8 barrel strands drawn, the pairing cycle has 13"
+        ]
+      },
+      "proj_r": 0.906,
+      "rho3": 0.8111,
+      "rho3_proj": 0.8952,
+      "rho3_seq": 0.4317,
+      "rho2_proj": 0.904,
+      "dssp_agree": 1.0,
+      "na_f1": 0.9643,
+      "fallbacks": {
+        "glyph_width_guessed": 4
+      },
+      "frame": "Frame"
+    },
+    {
+      "pdb": "8WAP",
+      "status": "ok",
+      "t": 37.789,
+      "n_sse": 884,
+      "n_stems": 6,
+      "n_chains": 47,
+      "eo": 0,
+      "tc": 2,
+      "tc_sample": [
+        "na:end:Z:1-6:5\u2032 \u00d7 na:run:11",
+        "na:end:Y:-40-3:5\u2032 \u00d7 na:run:3"
+      ],
+      "sci_fails": {
+        "S3": [
+          "sheet 18: 8 barrel strands drawn, the pairing cycle has 13"
+        ]
+      },
+      "proj_r": 0.9046,
+      "rho3": 0.8106,
+      "rho3_proj": 0.8955,
+      "rho3_seq": 0.4323,
+      "rho2_proj": 0.9034,
+      "dssp_agree": 1.0,
+      "na_f1": 0.9677,
+      "fallbacks": {
+        "counts_hidden": 1,
+        "glyph_width_guessed": 8
+      },
+      "frame": "Frame"
+    },
+    {
+      "pdb": "8WAK",
+      "status": "ok",
+      "t": 37.704,
+      "n_sse": 884,
+      "n_stems": 6,
+      "n_chains": 47,
+      "eo": 0,
+      "tc": 3,
+      "tc_sample": [
+        "na:gap:11 \u00d7 loop:T:143-145>T:160-172",
+        "na:nt:Y:25 \u00d7 na:run:9",
+        "na:end:Y:-36-40:5\u2032 \u00d7 na:run:4"
+      ],
+      "sci_fails": {
+        "S3": [
+          "sheet 18: 8 barrel strands drawn, the pairing cycle has 13"
+        ]
+      },
+      "proj_r": 0.9327,
+      "rho3": 0.8363,
+      "rho3_proj": 0.896,
+      "rho3_seq": 0.432,
+      "rho2_proj": 0.9311,
+      "dssp_agree": 1.0,
+      "na_f1": 0.9474,
+      "fallbacks": {
+        "glyph_width_guessed": 4,
+        "na_run_unclear": 1
+      },
+      "frame": "Frame"
+    },
+    {
+      "pdb": "9WMU",
+      "status": "ok",
+      "t": 25.345,
+      "n_sse": 686,
+      "n_stems": 20,
+      "n_chains": 31,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 83: 8 barrel strands drawn, the pairing cycle has 13"
+        ]
+      },
+      "proj_r": 0.8479,
+      "rho3": 0.7741,
+      "rho3_proj": 0.9086,
+      "rho3_seq": 0.1804,
+      "rho2_proj": 0.8557,
+      "dssp_agree": 1.0,
+      "na_f1": 0.9943,
+      "fallbacks": {
+        "counts_hidden": 3,
+        "glyph_width_guessed": 8
+      },
+      "frame": "Frame"
+    },
+    {
+      "pdb": "9Q0E",
+      "status": "ok",
+      "t": 33.317,
+      "n_sse": 653,
+      "n_stems": 0,
+      "n_chains": 17,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S1": [
+          "sheet 95: q:255-259 (ghost) | b:254-258 (ghost) drawn side by side with no bridge"
+        ]
+      },
+      "proj_r": 0.137,
+      "rho3": 0.3782,
+      "rho3_proj": 0.624,
+      "rho3_seq": 0.4497,
+      "rho2_proj": 0.2303,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {
+        "counts_hidden": 2
+      },
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "7R31",
+      "status": "ok",
+      "t": 1.627,
+      "n_sse": 20,
+      "n_stems": 0,
+      "n_chains": 3,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 0: 9 barrel strands drawn, the pairing cycle has 10"
+        ]
+      },
+      "proj_r": 0.3525,
+      "rho3": 0.7043,
+      "rho3_proj": 0.4753,
+      "rho3_seq": 0.4719,
+      "rho2_proj": 0.348,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "3T1P",
+      "status": "ok",
+      "t": 1.08,
+      "n_sse": 78,
+      "n_stems": 0,
+      "n_chains": 3,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S1": [
+          "sheet 9: A3:248-255 (ghost) | A3:282-289 (ghost) drawn side by side with no bridge"
+        ]
+      },
+      "proj_r": 0.6786,
+      "rho3": 0.5889,
+      "rho3_proj": 0.709,
+      "rho3_seq": 0.3802,
+      "rho2_proj": 0.7359,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "4WZT",
+      "status": "ok",
+      "t": 2.043,
+      "n_sse": 39,
+      "n_stems": 0,
+      "n_chains": 2,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 1: 8 barrel strands drawn, the pairing cycle has 12"
+        ]
+      },
+      "proj_r": 0.2771,
+      "rho3": 0.3283,
+      "rho3_proj": 0.8917,
+      "rho3_seq": 0.3675,
+      "rho2_proj": 0.3546,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "7EGJ",
+      "status": "ok",
+      "t": 14.766,
+      "n_sse": 337,
+      "n_stems": 1,
+      "n_chains": 22,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 0: 8 barrel strands drawn, the pairing cycle has 13"
+        ]
+      },
+      "proj_r": 0.8562,
+      "rho3": 0.8074,
+      "rho3_proj": 0.901,
+      "rho3_seq": 0.3022,
+      "rho2_proj": 0.8547,
+      "dssp_agree": 1.0,
+      "na_f1": 0.9931,
+      "fallbacks": {},
+      "frame": "RadialFrame"
+    },
+    {
+      "pdb": "3LD3",
+      "status": "ok",
+      "t": 1.497,
+      "n_sse": 72,
+      "n_stems": 0,
+      "n_chains": 6,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S3": [
+          "sheet 3: 7 barrel strands drawn, the pairing cycle has 5"
+        ]
+      },
+      "proj_r": 0.5676,
+      "rho3": 0.4908,
+      "rho3_proj": 0.6295,
+      "rho3_seq": 0.466,
+      "rho2_proj": 0.5612,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "3EKA",
+      "status": "ok",
+      "t": 4.801,
+      "n_sse": 78,
+      "n_stems": 0,
+      "n_chains": 3,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S1": [
+          "sheet 6: A1:294-296 (ghost) | A2:263-266 (ghost) drawn side by side with no bridge",
+          "sheet 7: A2:300-302 (ghost) | A3:276-279 (ghost) drawn side by side with no bridge"
+        ]
+      },
+      "proj_r": 0.6245,
+      "rho3": 0.6307,
+      "rho3_proj": 0.98,
+      "rho3_seq": 0.077,
+      "rho2_proj": 0.6223,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    },
+    {
+      "pdb": "6WWX",
+      "status": "ok",
+      "t": 5.94,
+      "n_sse": 60,
+      "n_stems": 0,
+      "n_chains": 3,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {
+        "S1": [
+          "sheet 3: A:328-330 (ghost) | B:295-299 (ghost) drawn side by side with no bridge",
+          "sheet 4: B:334-336 (ghost) | C:310-314 (ghost) drawn side by side with no bridge"
+        ]
+      },
+      "proj_r": 0.2994,
+      "rho3": 0.2439,
+      "rho3_proj": 0.9434,
+      "rho3_seq": 0.0606,
+      "rho2_proj": 0.2789,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "CylinderFrame"
+    }
+  ],
+  "worst_proj_r": [
+    {
+      "pdb": "4XID",
+      "status": "ok",
+      "t": 0.458,
+      "n_sse": 3,
+      "n_stems": 1,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.9898,
+      "rho3": -0.5,
+      "rho3_proj": 0.5,
+      "rho3_seq": -0.866,
+      "rho2_proj": -1.0,
+      "dssp_agree": 1.0,
+      "na_f1": 1.0,
+      "fallbacks": {},
+      "frame": "RadialFrame"
+    },
+    {
+      "pdb": "7QDV",
+      "status": "ok",
+      "t": 0.085,
+      "n_sse": 3,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.9343,
+      "rho3": -1.0,
+      "rho3_proj": 1.0,
+      "rho3_seq": -0.866,
+      "rho2_proj": -1.0,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "6IXF",
+      "status": "ok",
+      "t": 0.231,
+      "n_sse": 3,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.9333,
+      "rho3": -1.0,
+      "rho3_proj": 1.0,
+      "rho3_seq": 0.0,
+      "rho2_proj": -1.0,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "5Z8Q",
+      "status": "ok",
+      "t": 0.159,
+      "n_sse": 3,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.7508,
+      "rho3": -0.5,
+      "rho3_proj": 1.0,
+      "rho3_seq": 0.0,
+      "rho2_proj": -0.5,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "1QA6",
+      "status": "ok",
+      "t": 0.574,
+      "n_sse": 3,
+      "n_stems": 4,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.697,
+      "rho3": -0.5,
+      "rho3_proj": 0.5,
+      "rho3_seq": 0.866,
+      "rho2_proj": -1.0,
+      "dssp_agree": 1.0,
+      "na_f1": 1.0,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "2FVA",
+      "status": "ok",
+      "t": 0.116,
+      "n_sse": 3,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.6966,
+      "rho3": 0.5,
+      "rho3_proj": -0.5,
+      "rho3_seq": 0.866,
+      "rho2_proj": -1.0,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "8TAC",
+      "status": "ok",
+      "t": 0.393,
+      "n_sse": 4,
+      "n_stems": 2,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.5939,
+      "rho3": 0.6,
+      "rho3_proj": 0.4286,
+      "rho3_seq": -0.1852,
+      "rho2_proj": -0.2,
+      "dssp_agree": 1.0,
+      "na_f1": 1.0,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "2SPC",
+      "status": "ok",
+      "t": 0.164,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 2,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.5535,
+      "rho3": -0.7537,
+      "rho3_proj": 1.0,
+      "rho3_seq": 0.3703,
+      "rho2_proj": -0.7537,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "2ME6",
+      "status": "ok",
+      "t": 0.149,
+      "n_sse": 3,
+      "n_stems": 1,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.3958,
+      "rho3": -0.5,
+      "rho3_proj": 1.0,
+      "rho3_seq": 0.866,
+      "rho2_proj": -0.5,
+      "dssp_agree": 1.0,
+      "na_f1": 1.0,
+      "fallbacks": {},
+      "frame": "RadialFrame"
+    },
+    {
+      "pdb": "2NCP",
+      "status": "ok",
+      "t": 0.226,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.3181,
+      "rho3": -0.2,
+      "rho3_proj": 0.7714,
+      "rho3_seq": 0.0,
+      "rho2_proj": -0.6,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "3FRT",
+      "status": "ok",
+      "t": 0.227,
+      "n_sse": 5,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.2877,
+      "rho3": -0.0061,
+      "rho3_proj": 0.9758,
+      "rho3_seq": 0.3941,
+      "rho2_proj": 0.0061,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "6VER",
+      "status": "ok",
+      "t": 0.243,
+      "n_sse": 3,
+      "n_stems": 0,
+      "n_chains": 2,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.2541,
+      "rho3": -0.5,
+      "rho3_proj": 1.0,
+      "rho3_seq": 0.866,
+      "rho2_proj": -0.5,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "3KBL",
+      "status": "ok",
+      "t": 0.16,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 2,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.1869,
+      "rho3": -0.0883,
+      "rho3_proj": 1.0,
+      "rho3_seq": 0.432,
+      "rho2_proj": -0.0883,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "4HWJ",
+      "status": "ok",
+      "t": 0.409,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.1815,
+      "rho3": -0.4857,
+      "rho3_proj": 0.9429,
+      "rho3_seq": -0.1543,
+      "rho2_proj": -0.5429,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "1CYI",
+      "status": "ok",
+      "t": 0.123,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.17,
+      "rho3": -0.2571,
+      "rho3_proj": 1.0,
+      "rho3_seq": -0.3086,
+      "rho2_proj": -0.2571,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "9LH0",
+      "status": "ok",
+      "t": 0.493,
+      "n_sse": 5,
+      "n_stems": 0,
+      "n_chains": 2,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.1505,
+      "rho3": 0.0182,
+      "rho3_proj": 0.8424,
+      "rho3_seq": 0.267,
+      "rho2_proj": -0.2606,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "2V6X",
+      "status": "ok",
+      "t": 0.208,
+      "n_sse": 6,
+      "n_stems": 0,
+      "n_chains": 2,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.1489,
+      "rho3": -0.1857,
+      "rho3_proj": 0.8679,
+      "rho3_seq": -0.0424,
+      "rho2_proj": -0.2179,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "3ALC",
+      "status": "ok",
+      "t": 0.182,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.1346,
+      "rho3": 0.0857,
+      "rho3_proj": 1.0,
+      "rho3_seq": -0.9258,
+      "rho2_proj": 0.0857,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "6LKP",
+      "status": "ok",
+      "t": 0.601,
+      "n_sse": 5,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.1233,
+      "rho3": 0.2364,
+      "rho3_proj": 0.7091,
+      "rho3_seq": 0.0191,
+      "rho2_proj": 0.0061,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    },
+    {
+      "pdb": "36MB",
+      "status": "ok",
+      "t": 0.154,
+      "n_sse": 4,
+      "n_stems": 0,
+      "n_chains": 1,
+      "eo": 0,
+      "tc": 0,
+      "tc_sample": [],
+      "sci_fails": {},
+      "proj_r": -0.0682,
+      "rho3": -0.5429,
+      "rho3_proj": 0.8286,
+      "rho3_seq": -0.3703,
+      "rho2_proj": -0.4286,
+      "dssp_agree": 1.0,
+      "na_f1": null,
+      "fallbacks": {},
+      "frame": "Frame"
+    }
+  ]
+}

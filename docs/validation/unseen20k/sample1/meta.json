@@ -1,0 +1,11 @@
+{
+  "foldmap_version": "1.0.1",
+  "foldmap_file": "/home/dzyla/foldmap/src/foldmap/__init__.py",
+  "commit": "91242317736b5d8f32dc597778057eeace7fb796",
+  "host": "gpu-desktop",
+  "python": "3.13.13",
+  "started_utc": "2026-12-06T23:58:00Z",
+  "workers": 64,
+  "timeout_s": 90,
+  "ids_file": "/tmp/claude-1000/s/308299766581/scratchpad/valrun/ids_w1.json"
+}

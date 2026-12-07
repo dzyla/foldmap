@@ -135,4 +135,127 @@
       if (entries.some(e => e.isIntersecting)) { showExplorer(data.explorers[0].id); obs.disconnect(); }
     }, { rootMargin: '300px' }).observe($('explore'));
   }
+  // ---- validation numbers, from docs/validation/unseen20k (build_site._validation)
+  const v = data.validation || {};
+  document.querySelectorAll('[data-v]').forEach(n => { if (v[n.dataset.v] !== undefined) n.textContent = v[n.dataset.v]; });
+  document.querySelectorAll('[data-rho]').forEach(n => { n.style.left = (100 * parseFloat(v[n.dataset.rho] || 0)) + '%'; });
+  if (!v.entries) $('evidence').hidden = true;
+
+  // ---- assemblies
+  const show = $('showcase');
+  (data.showcase || []).forEach(x => show.append(el('figure', {}, [
+    el('a', { className: 'zoom', href: x.src, target: '_blank', rel: 'noopener' },
+      [el('div', { className: 'figure-panel' }, [el('img', { src: x.src, alt: x.caption, loading: 'lazy' })])]),
+    el('figcaption', { textContent: x.caption + ' (' + x.id + ')' }),
+    el('div', { className: 'cmd' }, [el('code', { textContent: x.command }), el('button', { className: 'copy', textContent: 'copy' })]),
+  ])));
+  if (!(data.showcase || []).length) $('assemblies').hidden = true;
+
+  // ---- hero: every element slides from where the 3D projection puts it to where the figure draws it
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const msvg = $('morph-svg'), slider = $('morph-t'), playBtn = $('morph-play');
+  let mimg = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const morphs = data.morphs || [];
+  let cur = null, raf = 0, shapes = [];
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const geom = ends => {  // centre, angle, length of a segment
+    const [[x1, y1], [x2, y2]] = ends;
+    return { cx: (x1 + x2) / 2, cy: (y1 + y2) / 2, a: Math.atan2(y2 - y1, x2 - x1), len: Math.hypot(x2 - x1, y2 - y1) };
+  };
+  function setMorph(m) {
+    cur = m;
+    morphChips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-selected', c.dataset.id === m.id));
+    // the view holds both the projection and the figure (the figure's SVG keeps its own coordinates inside it)
+    const pts = [[0, 0], [m.viewBox[2], m.viewBox[3]]];
+    m.elements.forEach(e => pts.push(...e.from, ...e.to));
+    m.trace.forEach(run => pts.push(...run));
+    const pad = 12, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+    msvg.setAttribute('viewBox', [x0, y0, Math.max(...xs) + pad - x0, Math.max(...ys) + pad - y0].join(' '));
+    msvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    msvg.replaceChildren();
+    mimg = svgEl('image', { href: m.src, x: 0, y: 0, width: m.viewBox[2], height: m.viewBox[3] });
+    const gTrace = svgEl('g'), gLinks = svgEl('g'), gEls = svgEl('g'), gLab = svgEl('g');
+    m.trace.forEach(run => gTrace.append(svgEl('polyline', { class: 'trace', points: run.map(p => p.join(',')).join(' ') })));
+    shapes = m.elements.map(e => {
+      const g0 = geom(e.from), g1 = geom(e.to);
+      let da = g1.a - g0.a; da = Math.atan2(Math.sin(da), Math.cos(da));  // the shorter way round
+      const body = svgEl(e.kind === 'E' ? 'polygon' : 'rect', { class: 'el-' + e.kind });
+      const lab = svgEl('text', { class: 'lab' }); lab.textContent = e.label || '';
+      gEls.append(body); gLab.append(lab);
+      return { e, g0, g1, da, body, lab };
+    });
+    const links = [];  // a line from each element's C end to the next element's N end in the same chain
+    for (let i = 0; i + 1 < shapes.length; i++) {
+      if (shapes[i].e.chain !== shapes[i + 1].e.chain) continue;
+      const l = svgEl('line', { class: 'link' }); gLinks.append(l); links.push([shapes[i], shapes[i + 1], l]);
+    }
+    cur.links = links;
+    msvg.append(gTrace, gLinks, gEls, gLab, mimg);
+    cur.gTrace = gTrace; cur.gLinks = gLinks; cur.gEls = gEls; cur.gLab = gLab;
+    $('morph-label').textContent = '';
+    draw(slider.value / 1000);
+  }
+  function draw(t) {
+    if (!cur) return;
+    const k = ease(Math.min(1, t / .86));  // elements arrive at 86%, then the drawn figure takes over
+    const ends = {};
+    shapes.forEach(s => {
+      const cx = lerp(s.g0.cx, s.g1.cx, k), cy = lerp(s.g0.cy, s.g1.cy, k);
+      const a = s.g0.a + s.da * k, len = Math.max(4, lerp(s.g0.len, s.g1.len, k)), w = s.e.width * lerp(.45, s.e.kind === 'E' ? .8 : .7, k);
+      const deg = a * 180 / Math.PI, ux = Math.cos(a), uy = Math.sin(a);
+      if (s.e.kind === 'E') {
+        const head = Math.min(len * .45, w * 1.1), h = w / 2, H = w * .95;
+        const pts = [[-len / 2, -h], [len / 2 - head, -h], [len / 2 - head, -H], [len / 2, 0], [len / 2 - head, H], [len / 2 - head, h], [-len / 2, h]];
+        s.body.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+      } else {
+        s.body.setAttribute('x', -len / 2); s.body.setAttribute('y', -w / 2);
+        s.body.setAttribute('width', len); s.body.setAttribute('height', w); s.body.setAttribute('rx', w / 2);
+      }
+      s.body.setAttribute('transform', `translate(${cx},${cy}) rotate(${deg})`);
+      s.lab.setAttribute('x', cx); s.lab.setAttribute('y', cy);
+      ends[s.e.id] = { n: [cx - ux * len / 2, cy - uy * len / 2], c: [cx + ux * len / 2, cy + uy * len / 2] };
+    });
+    cur.links.forEach(([a, b, l]) => {
+      const p = ends[a.e.id].c, q = ends[b.e.id].n;
+      l.setAttribute('x1', p[0]); l.setAttribute('y1', p[1]); l.setAttribute('x2', q[0]); l.setAttribute('y2', q[1]);
+    });
+    cur.gTrace.style.opacity = 1 - smooth(0, .45, t);
+    cur.gLinks.style.opacity = smooth(.2, .6, t) * (1 - smooth(.86, 1, t));
+    const fig = smooth(.86, 1, t);
+    cur.gEls.style.opacity = 1 - fig; cur.gLab.style.opacity = 1 - fig;
+    mimg.style.opacity = fig;
+    $('morph-label').textContent = t < .05
+      ? cur.title + ': each element where the 3D structure puts it, seen through the frame foldmap chose. They overlap.'
+      : t > .95 ? cur.title + ': the foldmap figure. Each element moved only as far as needed to clear the others, and every loop is routed.'
+      : cur.title + ': moving elements out of each other’s way.';
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    if (reduce) { slider.value = 1000; draw(1); return; }
+    const from = slider.value >= 1000 ? 0 : slider.value / 1000, t0 = performance.now(), dur = 3200 * (1 - from);
+    const step = now => {
+      const t = Math.min(1, from + (now - t0) / 3200);
+      slider.value = Math.round(t * 1000); draw(t);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    if (dur > 0) raf = requestAnimationFrame(step);
+  }
+  const morphChips = $('morph-chips');
+  morphs.forEach(m => {
+    const c = el('button', { className: 'chip', role: 'tab' }, [m.title, el('small', { textContent: m.id })]);
+    c.dataset.id = m.id;
+    c.onclick = () => { cancelAnimationFrame(raf); slider.value = 0; setMorph(m); setTimeout(play, 350); };
+    morphChips.append(c);
+  });
+  slider.oninput = () => { cancelAnimationFrame(raf); draw(slider.value / 1000); };
+  playBtn.onclick = () => { if (slider.value >= 1000) { slider.value = 0; draw(0); } play(); };
+  if (morphs.length) {
+    setMorph(morphs[0]);
+    if (reduce) { slider.value = 1000; draw(1); } else setTimeout(play, 900);
+  } else $('morph').hidden = true;
 })();

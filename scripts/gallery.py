@@ -119,6 +119,15 @@ FIGURES = [
         [],
         {"msa": EXAMPLES / "ubiquitin_family.fasta"},
     ),
+    (
+        "trna-beads",
+        "na/1EHZ.cif.gz",
+        "tRNA-Phe (1EHZ) · nucleotide beads, 5′ to 3′",
+        "publication",
+        ["na_style=beads", "color_by=sequence"],
+        {},
+    ),
+    ("fab-antigen-6zs5", "6ZS5.cif", "Fab–antigen complex (6ZS5) · disulfides and N-glycans", "publication", [], {}),
 ]
 
 # Large figures whose letters would be unreadable at the default 110 dpi

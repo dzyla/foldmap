@@ -15,12 +15,14 @@ import shutil
 from pathlib import Path
 
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 
 from foldmap import __version__  # noqa: E402
 from foldmap.cli import make_figure  # noqa: E402
 from foldmap.interactive import write_page  # noqa: E402
+from foldmap.layout import SCALE  # noqa: E402
 from foldmap.render import save  # noqa: E402
 from foldmap.seqplot import draw_sequence  # noqa: E402
 from foldmap.sequence import read_alignment  # noqa: E402
@@ -208,11 +210,189 @@ SEQUENCES = [  # (key, caption, alignment or None, columns, command)
 ]
 EXPLORERS = [("1LMB", "λ repressor on DNA"), ("8UTF", "Measles F trimer"), ("5NKT", "FimA pilin")]
 
+# hero: from the 3D projection to the figure, (key, title, structure file, figure_spec options)
+MORPHS = [
+    ("2LZM", "T4 lysozyme", "2LZM.cif", {}),
+    ("2HHB", "Haemoglobin β chain", "2HHB.cif", {"chains": ["B"]}),
+    ("1UBQ", "Ubiquitin", "1UBQ.cif", {}),
+    ("5NKT", "FimA pilin", "5NKT.cif", {}),
+]
+
+# whole assemblies, as in the preprint: (key, caption, structure file, theme, style overrides, options, command)
+SHOWCASE = [
+    (
+        "1KX5",
+        "Nucleosome core particle: eight histones and 146 base pairs of DNA in 22 straight pieces, wrapped as in "
+        "the structure.",
+        "na/1KX5.cif.gz",
+        "publication",
+        [],
+        {},
+        "foldmap plot 1KX5",
+    ),
+    (
+        "1LMB",
+        "λ repressor dimer on its operator, with protein–DNA hydrogen bonds.",
+        "1LMB.cif",
+        "publication",
+        ["hbonds=na", "hbond_max=16"],
+        {},
+        "foldmap plot 1LMB --set hbonds=na",
+    ),
+    (
+        "1C3W",
+        "Bacteriorhodopsin trimer: helices across the bilayer found from the structure.",
+        "1C3W.cif",
+        "publication",
+        [],
+        {"membrane": "auto"},
+        "foldmap plot 1C3W --membrane auto",
+    ),
+    (
+        "7A4M",
+        "One of the 24 subunits of apoferritin, with the neighbours' helices that pack against it.",
+        "assemblies/7A4M.cif",
+        "publication",
+        [],
+        {},
+        "foldmap plot 7A4M",
+    ),
+    (
+        "1EHZ",
+        "tRNA-Phe as nucleotide beads coloured 5′ to 3′: the L shape of the molecule, not a cloverleaf.",
+        "na/1EHZ.cif.gz",
+        "publication",
+        ["na_style=beads", "color_by=sequence"],
+        {},
+        "foldmap plot 1EHZ --set na_style=beads --set color_by=sequence",
+    ),
+    (
+        "6ZS5",
+        "Fab–antigen complex with its disulfides and N-glycans in SNFG symbols.",
+        "6ZS5.cif",
+        "publication",
+        [],
+        {},
+        "foldmap plot 6ZS5",
+    ),
+]
+VALIDATION = ROOT / "docs" / "validation" / "unseen20k"
+
 
 def _svg(fig, path: Path) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     save(fig, path)
     return path.as_posix()
+
+
+def _morph(key: str, title: str, structure: str, options: dict, out: Path) -> dict:
+    """The hero's data: every element where the 3D projection puts it and where the figure draws it, in the
+    coordinates of the figure's own SVG (written beside it), plus the projected Cα trace. The projection is fitted
+    to the figure by one scale and one shift (least squares on element centres), never rotated or mirrored."""
+    from foldmap.spec import draw_spec, figure_spec
+
+    d = draw_spec(figure_spec(DATA / structure, **options))
+    lay, fig = d.layout, d.figure
+    svg = out / "assets" / "morph" / f"{key}.svg"
+    _svg(fig, svg)
+    ax = fig.axes[0]
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
+    w_pt, h_pt = (v * 72 for v in fig.get_size_inches())
+    pos = ax.get_position()
+
+    def to_svg(pts: np.ndarray) -> list[list[float]]:
+        pts = np.atleast_2d(pts)
+        x = (pos.x0 + (pts[:, 0] - x0) / (x1 - x0) * pos.width) * w_pt
+        y = (1 - pos.y0 - (pts[:, 1] - y0) / (y1 - y0) * pos.height) * h_pt
+        return np.round(np.stack([x, y], axis=1), 2).tolist()
+
+    rise = {"H": 1.5, "G": 2.0, "I": 1.15, "E": 3.3}
+    placed = [s for s in d.sses if s.id in lay.placed]
+    proj, final = [], []
+    for s in placed:
+        p = lay.placed[s.id]
+        half = 0.5 * rise.get(s.kind, 1.5) * len(s)
+        proj.append(lay.frame.project(np.array([s.centroid - s.axis * half, s.centroid + s.axis * half])))
+        u = np.array([np.cos(p.angle), np.sin(p.angle)]) * p.length / 2
+        final.append(np.array([[p.cx, p.cy] - u, [p.cx, p.cy] + u]))
+    pc = np.array([q.mean(axis=0) for q in proj])
+    fc = np.array([q.mean(axis=0) for q in final])
+    a, b = pc - pc.mean(axis=0), fc - fc.mean(axis=0)
+    k = float((a * b).sum() / max((a * a).sum(), 1e-9))
+    k = k if k > 0 else SCALE
+    shift = fc.mean(axis=0) - k * pc.mean(axis=0)
+    elements = []
+    for s, q, f in zip(placed, proj, final):
+        p = lay.placed[s.id]
+        elements.append(
+            {
+                "id": s.id,
+                "chain": s.chain,
+                "kind": "E" if s.kind == "E" else "H",
+                "label": p.label,
+                "from": to_svg(k * q + shift),
+                "to": to_svg(f),
+                "width": round(p.width / (x1 - x0) * pos.width * w_pt, 2),
+            }
+        )
+    chains = {s.chain for s in placed}
+    ca, trace, start = d.bb.xyz[:, 1], [], 0
+    keep = [getattr(lb, "chain", None) in chains for lb in d.bb.labels]
+    for i in range(1, len(ca) + 1):  # one polyline per peptide-bonded run
+        if i == len(ca) or not d.bb.prev[i]:
+            run = [j for j in range(start, i) if keep[j]]
+            if len(run) > 1:
+                trace.append(to_svg(k * lay.frame.project(ca[run]) + shift))
+            start = i
+    return {
+        "id": key,
+        "title": title,
+        "src": svg.relative_to(out).as_posix(),
+        "viewBox": [0, 0, round(w_pt, 2), round(h_pt, 2)],
+        "elements": elements,
+        "trace": trace,
+    }
+
+
+def _validation() -> dict:
+    """The numbers of the unseen validation (docs/validation/unseen20k), computed from its per-entry results."""
+    import gzip
+
+    rows, metas = [], []
+    for sample in sorted(VALIDATION.glob("sample*")):
+        with gzip.open(sample / "results.jsonl.gz", "rt") as fh:
+            rows.append([json.loads(line) for line in fh if line.strip()])
+        metas.append(json.loads((sample / "meta.json").read_text()))
+    if not rows:
+        return {}
+    allr = [r for rs in rows for r in rs]
+    ok = [r for r in allr if r["status"] == "ok"]
+    held = [r for r in rows[-1] if r["status"] == "ok"]
+    attempted = [r for r in allr if r["status"] != "skipped_expected"]
+    trio = [r for r in ok if None not in (r.get("rho3"), r.get("rho3_proj"), r.get("rho3_seq"))]
+    prot = [r["dssp_agree"] for r in ok if r.get("dssp_agree") is not None]
+    na = [r["na_f1"] for r in ok if r.get("na_f1") is not None]
+
+    def pct(k: int, n: int) -> str:
+        return "100" if k == n else f"{100 * k / n:.1f}"
+
+    return {
+        "version": metas[-1]["foldmap_version"],
+        "commit": metas[-1]["commit"][:7],
+        "entries": f"{len(allr):,}",
+        "attempted": f"{len(attempted):,}",
+        "drawn": pct(len(ok), len(attempted)),
+        "errors": sum(r["status"] in ("error", "download_error") for r in allr),
+        "no_overlap": pct(sum(r["eo"] == 0 for r in held), len(held)),
+        "no_text_collision": pct(sum(r["tc"] == 0 for r in held), len(held)),
+        "median_s": f"{np.median([r['t'] for r in ok]):.2f}",
+        "rho_figure": f"{np.median([r['rho3'] for r in trio]):.2f}",
+        "rho_projection": f"{np.median([r['rho3_proj'] for r in trio]):.2f}",
+        "rho_sequence": f"{np.median([r['rho3_seq'] for r in trio]):.2f}",
+        "dssp_mean": f"{100 * np.mean(prot):.2f}",
+        "na_f1": f"{np.median(na):.2f}",
+        "na_n": f"{len(na):,}",
+    }
 
 
 def _offline_uniprot(folder: Path) -> None:
@@ -248,7 +428,21 @@ def build(out: Path, quick: bool = False) -> dict:
         "modes": [],
         "sequences": [],
         "explorers": [],
+        "morphs": [],
+        "showcase": [],
+        "validation": _validation(),
     }
+    for key, title, structure, options in MORPHS[:1] if quick else MORPHS:
+        data["morphs"].append(_morph(key, title, structure, options, out))
+        print(f"morph: {key}", flush=True)
+    if not quick:
+        for key, caption, structure, theme, overrides, options, command in SHOWCASE:
+            fig = make_figure(DATA / structure, look=resolve_style(theme, None, overrides), **options)
+            _svg(fig, assets / "showcase" / f"{key}.svg")
+            data["showcase"].append(
+                {"id": key, "caption": caption, "src": f"assets/showcase/{key}.svg", "command": command}
+            )
+            print(f"showcase: {key}", flush=True)
     for name in themes:
         data["themes"].append({"name": name, "note": THEME_NOTES.get(name, ""), "dark": name == "blueprint"})
     for pdb, title, note in structures:
