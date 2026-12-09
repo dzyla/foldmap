@@ -35,11 +35,7 @@ and tag the fixed commit with a new version. No release exists yet at that point
 
 ## The paper's release
 
-The paper describes one frozen release. After its tag's workflow has passed:
-
-- draw and run the fourth random sample once, in a clean checkout of that tag (`docs/validation/fourth-sample-protocol.md`),
-  and commit it;
-- regenerate the records `docs/validation/freeze-checklist.md` lists;
-- regenerate the paper's numbers, tables and figures with `scripts/paper/run_all.sh TAG HARNESS`, HARNESS the commit
-  that adds the fourth sample (`scripts/paper/README.md`, "The tag and the harness commit"; the environment is
-  `scripts/paper/requirements.lock`).
+The preprint describes release 1.0.1 (tag v1.0.1, commit 9124231). Its validation, two disjoint random samples of
+10,000 PDB entries run once at that tag, is in `docs/validation/unseen20k` (runner `scripts/unseen_validation.py`);
+the scripts that produce the paper's numbers, tables and figures from those records are in the preprint's
+Supplementary Data. A later release changes neither: the paper keeps citing 1.0.1 by its version DOI.

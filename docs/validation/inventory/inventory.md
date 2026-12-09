@@ -79,14 +79,14 @@ every correction of a rule are by hand.
 
 | kind | items | biology | geometry | measured | named-entry | convention | unknown |
 |---|---|---|---|---|---|---|---|
-| constant | 589 | 62 | 25 | 28 | 34 | 103 | 337 |
+| constant | 590 | 62 | 25 | 28 | 34 | 103 | 338 |
 | default | 34 | 0 | 0 | 0 | 0 | 4 | 30 |
 | local | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | comparison | 305 | 0 | 0 | 0 | 0 | 163 | 142 |
 | argument | 693 | 0 | 1 | 0 | 0 | 214 | 478 |
 | fallback | 24 | 0 | 0 | 0 | 4 | 1 | 19 |
 | fallback-marker | 29 | 0 | 0 | 0 | 3 | 0 | 26 |
-| all | 1675 | 62 | 26 | 28 | 41 | 485 | 1033 |
+| all | 1676 | 62 | 26 | 28 | 41 | 485 | 1034 |
 
 Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (evidence starting `git:`: a commit whose message ties the value to the entries).
 
@@ -506,7 +506,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `figcheck:COPY_LENGTH` | constant | 0.8 | COPY_LENGTH = 0.8 # ... and the shorter is at least this fraction of the longer | unknown | introduced by 2a8ae8e (C30: 3OWW), whose message ties 0.8 to "a bound peptide", no entry; earliest in this file: 2a8ae8e 2026-10-14 C30 (random-100 fix round 1): a peptide is not a copy of its receptor; chains th… | - | - |
 | `figcheck:COPY_ALIGNED` | constant | 20 | COPY_ALIGNED = 20 # ... and at least this many do (as model.homolog_chains asks of residues at the same numbers) | geometry | "as model.homolog_chains asks of residues at the same numbers" (model.py: at least 20); earliest in this file: f2d7043 2026-10-13 C18 (random-100): A19 and copy matching by sequence alignment; untied copies che… | - | - |
 | `figcheck:honest_crossings:argument:4@ac61fc22` | argument | 4 | rects = np.array([e.rect for _, e in placed], float).reshape(-1, 4) | convention | an array's shape | figcheck, layout, perf | - |
-| `figcheck:local_layout.back:comparison:0.99@b954f5b1` | comparison | 0.99 | and math.cos(q.angle - m.angle) > 0.99 | unknown | - | datafile, diff, domains, figcheck +16 | - |
+| `figcheck:local_layout.back:comparison:0.99@b954f5b1` | comparison | 0.99 | and math.cos(q.angle - m.angle) > 0.99 | unknown | - | datafile, diff, domains, editor +17 | - |
 | `figcheck:_bodies_meet:default:touch` | default | 1e-6 | def _bodies_meet(p, q, touch: float = 1e-6) -> bool: | convention | a floating-point tolerance | - | - |
 | `figcheck:_rects_meet:comparison:1e-6@8863f609` | comparison | 1e-6 | return min(a[2], b[2]) - max(a[0], b[0]) > 1e-6 and min(a[3], b[3]) - max(a[1], b[1]) > 1e-6 | convention | a floating-point tolerance | - | - |
 | `figcheck:_rects_meet:comparison:1e-6@8863f609#2` | comparison | 1e-6 | return min(a[2], b[2]) - max(a[0], b[0]) > 1e-6 and min(a[3], b[3]) - max(a[1], b[1]) > 1e-6 | convention | a floating-point tolerance | - | - |
@@ -738,6 +738,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:_W_SHORT` | constant | 10.0 | _W_SHORT = 10.0 | unknown | earliest in this file: a287c05 2026-10-10 fix: stems the projection cannot side keep strands uncrossed; short runs hold st… | na_layout | - |
 | `layout:_HELIX_LOOP` | constant | 3 | _HELIX_LOOP = 3 | measured | "Measured over the 39 campaign entries" (4YBB, 5F9R); earliest in this file: 0e226b2 2026-10-11 Stems of one helix across an internal loop of at most 3 nt a side are held close… | - | - |
 | `layout:_JOIN_TRIES` | constant | 40 | _JOIN_TRIES = 40 # _SLIDE_STEP moves an unpaired member joining its regrouped copy may take to clear its members | unknown | introduced by 4691767 (C2b-3: 6JLN, 9P1X, 7QUP), whose message does not tie this value to those entries; earliest in this file: 4691767 2026-10-16 A copy's sheets are never regrouped to mimic its mate; lone pieces stay with the… | layout | - |
+| `layout:_BOX_TOUCH` | constant | 1e-6 | _BOX_TOUCH = 1e-6 # page units: two boxes meeting within this touch (neighbouring strands do), not overlap | unknown | - | - | - |
 | `layout:_WIDEN_GAP` | constant | 0.1 | _WIDEN_GAP = 0.1 # page units kept between two members of one item that a width set by hand pushed apart | unknown | earliest in this file: 2fd5f74 2026-10-22 Each element's own colour and width (plan 23 Task 1): --color/--width, element_c… | - | - |
 | `layout:BAND_TOUCH` | constant | 1e-9 | BAND_TOUCH = 1e-9 # page units: a drawn end this near a face reaches it (float noise only: 6DQN's ports, ~4e-15 short) | convention | "float noise only: 6DQN's ports, ~4e-15 short"; earliest in this file: 24ad3d2 2026-10-24 One crossing rule for the membrane view, A18 and data; sides from the loops (pla… | membrane | - |
 | `layout:_PAST` | constant | 0.1 | _PAST = 0.1 # page units: _to_face's own moves take an end this far past a face or the middle (0.4 Å at SCALE) | unknown | earliest in this file: ecd734d 2026-10-24 Task 1 fix round 1: strict middle, soluble elements in the slab, CI tests for th… | membrane, v1_fixes | - |

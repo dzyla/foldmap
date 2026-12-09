@@ -36,8 +36,8 @@
     <p class="kicker">Version {{VERSION}}, open source (AGPL-3.0)</p>
     <h1>Topology diagrams from 3D structures</h1>
     <p class="lede">foldmap draws a topology diagram from a PDB or mmCIF file, a PDB ID or an AlphaFold model.
-      Secondary-structure elements are placed at their projected 3D positions and displaced only as far as needed to
-      remove overlaps; loops are then routed between them. Protein, DNA and RNA chains, ligands, glycans, membranes and
+      Secondary-structure elements start at their projected 3D positions and are displaced by minimizing an energy that
+      balances that projection against loop lengths, contacts and overlaps; loops are then routed between them. Protein, DNA and RNA chains, ligands, glycans, membranes and
       symmetry-related copies are drawn in the same figure.</p>
     <div class="install"><code id="install">pip install foldmap</code>
       <button class="copy" data-copy="install" aria-label="Copy install command">copy</button></div>
@@ -65,7 +65,7 @@
   <div class="evidence-text">
     <h2>Validation</h2>
     <p>foldmap <span data-v="version"></span> (commit <code data-v="commit"></code>) was run with default settings on
-      two disjoint random samples of 10,000 PDB entries, excluding all entries used during development. Sample 2 was
+      two disjoint random samples of 10,000 PDB entries, excluding 1,711 entries identified as used in development. Sample 2 was
       drawn after the last code change made in response to sample 1 and was not used for development.</p>
     <p>Each figure is checked for overlapping elements, colliding text, the pairing of sheets and barrels, and the
       placement of residue marks. Layout fidelity is measured as Spearman's ρ between all pairwise element-centroid
@@ -177,7 +177,7 @@
     <li><h3>Read</h3><p>gemmi reads the file, or the one downloaded for a PDB ID or UniProt accession; biological assemblies are built from its operators.</p></li>
     <li><h3>Secondary structure</h3><p>A DSSP implementation, checked residue by residue against mkdssp 3.1.2, finds backbone hydrogen bonds and calls α-, 3₁₀- and π-helices, strands with bulges, and turns (no bends: with mkdssp's bends read as none, 268,834 of 268,835 residues of 96 random PDB entries agree).</p></li>
     <li><h3>Sheets</h3><p>Strands joined by H-bond ladders form sheets; order and direction come from the ladders; closed barrels are recognised.</p></li>
-    <li><h3>Context</h3><p>Symmetry from superposing chains that are copies (90% of the shorter sequence matched); disulfides, glycans and ligands from the atoms; the membrane estimated on request (a slab slid along the long elements' axis, no tilt search).</p></li>
+    <li><h3>Context</h3><p>Symmetry from superposing chains that are copies (90% of the shorter sequence matched); disulfides, glycans and ligands from the atoms; the membrane estimated on request (OPM dummy atoms when present; otherwise a slab slid along the long elements and its normal refitted to the crossing helices).</p></li>
     <li><h3>Projection</h3><p>Element positions are projected onto the page through a frame chosen for the architecture: the dominant direction vertical, rings and filaments unrolled about their axis, protein–DNA complexes about the DNA. Handedness is preserved.</p></li>
     <li><h3>Layout</h3><p>A single energy is minimised: springs to the projected positions, loop and contact terms, and an overlap penalty raised in stages.</p></li>
     <li><h3>Loops</h3><p>Each loop is routed on a grid by A* search: orthogonal lines around elements and labels.</p></li>

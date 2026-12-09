@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Dawid Zyla. Additional terms (AGPL-3.0 section 7(b)): see NOTICE.
 """Drag-and-drop editing of a drawn figure (the interactive page, the app). An element dragged and dropped moves
 alone (layout file: `move_element`); dragged with Shift, its whole block moves (a sheet, a helix bundle, a βα row:
-`move`); dropped on another element, the two exchange places (`swap`). foldmap applies these edits when it draws
+`move`); dropped on another element, the two exchange places, or their blocks do if they are in different
+blocks (`swap`). foldmap applies these edits when it draws
 the figure again (layout._adjust): overlaps between blocks are cleared and the loops rerouted.
 
 The browser previews the edits (elements shifted, loops dimmed until the figure is redrawn) and keeps them as the
@@ -180,9 +181,16 @@ globalThis.FoldmapEdit = (function () {
     function preview() {  // in the order foldmap applies them (layout._adjust): swaps, block moves, element moves
       const at = {}, by = (k, dx, dy) => { if (at[k]) { at[k][0] += dx * meta.map[0]; at[k][1] += dy * meta.map[2]; } };
       Object.keys(parts).forEach(k => { at[k] = (centre[k] || [0, 0]).slice(); });
-      edits.swap.forEach(([ra, rb]) => {
+      edits.swap.forEach(([ra, rb]) => {  // as layout._adjust: two of one block exchange places, else the blocks do
         const a = idOf(ra), b = idOf(rb);
-        if (a && b && at[a] && at[b]) [at[a], at[b]] = [at[b], at[a]];
+        if (!(a && b && at[a] && at[b])) return;
+        const ua = unitOf(meta, a), ub = unitOf(meta, b);
+        if (ua.includes(b)) { [at[a], at[b]] = [at[b], at[a]]; return; }
+        const mid = u => { const ps = u.filter(k => at[k]).map(k => at[k]);
+          return [0, 1].map(i => (Math.min(...ps.map(p => p[i])) + Math.max(...ps.map(p => p[i]))) / 2); };
+        const ma = mid(ua), mb = mid(ub);
+        ua.forEach(k => { if (at[k]) { at[k][0] += mb[0] - ma[0]; at[k][1] += mb[1] - ma[1]; } });
+        ub.forEach(k => { if (at[k]) { at[k][0] += ma[0] - mb[0]; at[k][1] += ma[1] - mb[1]; } });
       });
       new Set(Object.keys(edits.move).concat(Object.keys(base(meta, 'move')))).forEach(ref => {
         const id = idOf(ref);
@@ -221,9 +229,10 @@ globalThis.FoldmapEdit = (function () {
     function onUp(ev) {
       if (!drag) return;
       const d = drag; drag = null;
-      d.nodes.forEach(n => { n.style.pointerEvents = ''; });
       const root = svg.getRootNode(), scope = root.elementFromPoint ? root : document;  // a shadow root has its own
+      // read while the dragged nodes still ignore the pointer, so the element under them is found, not they
       const over = elementAt(scope.elementFromPoint(ev.clientX, ev.clientY));
+      d.nodes.forEach(n => { n.style.pointerEvents = ''; });
       swallow = Math.abs(d.dx) + Math.abs(d.dy) > 2;
       const [px, py] = toPage(meta.map, d.dx, d.dy);
       if (over && !d.block && over !== d.id) commit(addSwap(meta, edits, d.id, over));  // one element on another

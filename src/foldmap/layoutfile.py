@@ -119,8 +119,9 @@ def document(
     move, move_element = {}, {}
     for key, out in (("move", move), ("move_element", move_element)):
         for ref, (dx, dy) in edits.get(key) or []:
-            for c in canonical(layout, sses, ref, lenient):
-                out[c] = [float(dx), float(dy)]
+            for c in canonical(layout, sses, ref, lenient):  # moves add up, as when drawn (layout._adjust)
+                x, y = out.get(c, (0.0, 0.0))
+                out[c] = [x + float(dx), y + float(dy)]
     doc = {
         "foldmap": VERSION,
         "structure": str(structure),

@@ -4031,6 +4031,7 @@ def _adjust(
             it, k = where[sid]
             ox, oy = it.offsets[k]
             it.offsets[k] = (ox + dx, oy + dy)
+            _clear_member(it, k, dx, dy)
             moved = True
     if moved:
         for it in items:
@@ -4038,6 +4039,47 @@ def _adjust(
         _separate(items, None, joints, fixed, level=level)
         for it in items:
             it.apply()
+
+
+_BOX_TOUCH = 1e-6  # page units: two boxes meeting within this touch (neighbouring strands do), not overlap
+
+
+def _clear_member(it: _Item, k: int, dx: float, dy: float) -> None:
+    """After `move_element`: member `k` of `it`, moved by (dx, dy), taken off any other member of its item it now
+    covers (_separate clears items of each other, not the members of one), along the move's main axis, forward or
+    back, whichever is shorter, to touch it as neighbouring strands of a sheet do (their boxes meet at the pitch).
+    Ghosts and helices packed over a sheet (over) are left as they are."""
+    m = it.members[k]
+    if not isinstance(m, Placed) or m.ghost or m.over:
+        return
+    horiz = abs(dx) >= abs(dy)
+
+    def box(j):
+        q, (ox, oy) = it.members[j], it.offsets[j]
+        x0, y0, x1, y1 = q.rect
+        return x0 - q.cx + ox, y0 - q.cy + oy, x1 - q.cx + ox, y1 - q.cy + oy
+
+    others = [j for j, q in enumerate(it.members) if j != k and isinstance(q, Placed) and not q.ghost and not q.over]
+    for _ in range(2 * len(others) + 1):
+        a = box(k)
+        hit = next(
+            (
+                b
+                for b in map(box, others)
+                if a[0] < b[2] - _BOX_TOUCH
+                and b[0] < a[2] - _BOX_TOUCH
+                and a[1] < b[3] - _BOX_TOUCH
+                and b[1] < a[3] - _BOX_TOUCH
+            ),
+            None,
+        )
+        if hit is None:
+            return
+        lo, hi = (0, 2) if horiz else (1, 3)
+        fwd, back = hit[hi] - a[lo], hit[lo] - a[hi]  # to just beyond it, or just short of it
+        push = fwd if abs(fwd) <= abs(back) else back
+        ox, oy = it.offsets[k]
+        it.offsets[k] = (ox + push, oy) if horiz else (ox, oy + push)
 
 
 def _half(m: Placed) -> tuple[float, float]:

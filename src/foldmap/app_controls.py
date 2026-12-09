@@ -398,7 +398,8 @@ EDITOR_HELP = {
 
 DRAG_HELP = (
     "Drag an element to move it alone; hold Shift to move its whole block (a sheet, a helix bundle or a row). Drop "
-    "an element on another to swap the two. Apply redraws the figure: blocks are moved apart where they overlap and "
+    "an element on another to swap them: two of one sheet or block trade places, otherwise their blocks do. "
+    "Apply redraws the figure: blocks are moved apart where they overlap and "
     "the loops are rerouted. The edits are kept under Move and Swap here and in the layout file."
 )
 

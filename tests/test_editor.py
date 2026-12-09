@@ -189,3 +189,32 @@ def test_editor_document_keeps_a_renamed_label_as_written():
     }
     with pytest.raises(ValueError):
         layoutfile.canonical(layout, sses, "α1")
+
+
+@pytest.mark.parametrize("dx", [-0.6, 0.6])
+def test_move_element_onto_a_neighbour_in_its_sheet_is_taken_off_it(dx):
+    """A strand moved part of the way onto the next strand of its sheet does not stay on it: _separate clears
+    blocks of each other, _clear_member the members of one block."""
+    from foldmap import figcheck
+    from foldmap.cli import make_layout
+
+    for name in "ABCDE":
+        layout, _, _ = make_layout(DATA / "1UBQ.cif", "projected", move_element=[(name, (dx, 0.0))])
+        assert not figcheck.element_overlaps(layout), name
+
+
+def test_editor_document_adds_up_moves_of_one_element():
+    """Two moves of one element are drawn one after the other (layout._adjust adds them); the layout file keeps
+    their sum, so it redraws the same figure."""
+    from foldmap.cli import make_layout
+    from foldmap.editor import edit_meta
+    from foldmap.render import draw, save_svg
+    from foldmap.route import route_loops
+    from foldmap.style import Style
+
+    moves = [("α1", (1.0, 0.0)), ("α1", (0.0, 2.0))]
+    layout, sses, bb = make_layout(DATA / "1UBQ.cif", "projected", move=moves)
+    fig = draw(layout, route_loops(layout, sses, bb), sses)
+    save_svg(fig)
+    meta = edit_meta(fig, layout, sses, "1UBQ.cif", Style(), {"mode": "projected"}, {"move": moves})
+    assert meta["doc"]["edits"]["move"] == {"res:A:23-34": [1.0, 2.0]}

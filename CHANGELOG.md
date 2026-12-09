@@ -5,6 +5,14 @@ on Zenodo with its own DOI.
 
 ## Unreleased
 
+- **Editing by dragging** (app, `foldmap interactive`): drag an element to move it alone, Shift-drag to move its block
+  (a sheet, a helix bundle, a row), drop it on another element to swap the two (or, in different blocks, their
+  blocks). New `--move-element REF=DX,DY` and the layout file's `move_element` edit.
+- **Fixes to editing**: a drop is read under the pointer before the dragged element takes events again, so swaps work
+  in both directions; the preview swaps blocks as the redraw does; an element moved onto a neighbour of its own sheet
+  or block is taken off it; repeated moves of one element add up in the saved layout file, as when drawn.
+- **Validation runner**: `--repo`, `--mkdssp` and `--rnapolis` no longer default to the author's paths (`$MKDSSP`,
+  `$NA_RNAPOLIS_PYTHON`), and a missing reference program is reported; local paths removed from the records.
 - **Documentation**: README and website rewritten. The website shows the layout as an animation from the projected
   element positions to the final figure, the complexes from the preprint, and the validation results, computed at build
   time from the sample lists and per-entry results now in `docs/validation/unseen20k` (runner:

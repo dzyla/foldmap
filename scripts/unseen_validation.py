@@ -2,12 +2,16 @@
 # Copyright (C) 2026 Dawid Zyla. Additional terms (AGPL-3.0 section 7(b)): see NOTICE.
 """Large-scale unseen PDB validation runner (docs/validation/unseen20k, the preprint's validation).
 
-Draws N strictly unseen random PDB IDs from RCSB (excluding all PDB IDs in tests/data/,
-docs/validation/, and prior local audits), downloads each .cif.gz politely into a temp
+Draws N random PDB IDs from RCSB (excluding the PDB IDs named in tests/data/, docs/validation/ and the local
+structure cache: the entries identified as used in development), downloads each .cif.gz politely into a temp
 scratch folder, runs foldmap (layout + routing + render + science_checks + element_overlaps +
-text_collisions + mkdssp agreement + RNApolis base-pair F1 + 3D-vs-2D Spearman rho &
-Projected-vs-2D Pearson r), deletes the downloaded .cif.gz immediately in finally:, and
+text_collisions + mkdssp agreement + RNApolis base-pair F1 + 3D-vs-2D Spearman rho for the figure, the
+projection alone and a sequence-ordered line), deletes the downloaded .cif.gz immediately in finally:, and
 streams results to JSONL + periodic summary reports. Cleans up temp files automatically.
+
+mkdssp 3.1.2 (--mkdssp, or $MKDSSP) and a Python with the RNApolis annotator 0.16.17 (--rnapolis, or
+$NA_RNAPOLIS_PYTHON) give the two reference comparisons; without them dssp_agree and na_f1 stay empty (a warning
+says so). A comparison that fails or reaches the time limit is also left empty; the drawn entry is kept.
 """
 
 from __future__ import annotations
@@ -369,16 +373,24 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261204)
     ap.add_argument("--workers", type=int, default=48)
     ap.add_argument("--timeout", type=int, default=90)
-    ap.add_argument("--repo", type=pathlib.Path, default=pathlib.Path.home() / "foldmap")
+    ap.add_argument("--repo", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("/tmp/foldmap_val10k"))
-    ap.add_argument("--mkdssp", type=str, default=str(pathlib.Path.home() / "foldmap-remote/dssp-env/bin/mkdssp"))
-    ap.add_argument("--rnapolis", type=str, default=str(pathlib.Path.home() / "foldmap-remote/na-venv/bin/python"))
+    ap.add_argument("--mkdssp", type=str, default=os.environ.get("MKDSSP"), help="mkdssp 3.1.2 (default: $MKDSSP)")
+    ap.add_argument(
+        "--rnapolis",
+        type=str,
+        default=os.environ.get("NA_RNAPOLIS_PYTHON"),
+        help="a Python with the RNApolis annotator (default: $NA_RNAPOLIS_PYTHON)",
+    )
     ap.add_argument("--ids-file", type=pathlib.Path, help="rerun exactly the IDs of an earlier sample_ids.json")
     ap.add_argument("--commit", type=str, default="unknown", help="git commit of the foldmap checkout measured")
     ap.add_argument(
         "--exclude-file", action="append", default=[], help="JSON file(s) containing extra PDB IDs to exclude"
     )
     args = ap.parse_args()
+    for flag, path, what in (("--mkdssp", args.mkdssp, "dssp_agree"), ("--rnapolis", args.rnapolis, "na_f1")):
+        if not path or not os.path.exists(path):
+            print(f"warning: {flag} not given or not found ({path}); {what} stays empty", flush=True)
 
     args.out.mkdir(parents=True, exist_ok=True)
     dl_dir = args.out / "dl_tmp"
