@@ -79,14 +79,14 @@ every correction of a rule are by hand.
 
 | kind | items | biology | geometry | measured | named-entry | convention | unknown |
 |---|---|---|---|---|---|---|---|
-| constant | 590 | 62 | 25 | 28 | 34 | 103 | 338 |
+| constant | 590 | 62 | 25 | 28 | 34 | 104 | 337 |
 | default | 34 | 0 | 0 | 0 | 0 | 4 | 30 |
 | local | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | comparison | 305 | 0 | 0 | 0 | 0 | 163 | 142 |
 | argument | 693 | 0 | 1 | 0 | 0 | 214 | 478 |
 | fallback | 24 | 0 | 0 | 0 | 4 | 1 | 19 |
 | fallback-marker | 29 | 0 | 0 | 0 | 3 | 0 | 26 |
-| all | 1676 | 62 | 26 | 28 | 41 | 485 | 1034 |
+| all | 1676 | 62 | 26 | 28 | 41 | 486 | 1033 |
 
 Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (evidence starting `git:`: a commit whose message ties the value to the entries).
 
@@ -738,7 +738,7 @@ Of the 41 named-entry rows, 30 rest on the comment at the item and 11 on git (ev
 | `layout:_W_SHORT` | constant | 10.0 | _W_SHORT = 10.0 | unknown | earliest in this file: a287c05 2026-10-10 fix: stems the projection cannot side keep strands uncrossed; short runs hold st… | na_layout | - |
 | `layout:_HELIX_LOOP` | constant | 3 | _HELIX_LOOP = 3 | measured | "Measured over the 39 campaign entries" (4YBB, 5F9R); earliest in this file: 0e226b2 2026-10-11 Stems of one helix across an internal loop of at most 3 nt a side are held close… | - | - |
 | `layout:_JOIN_TRIES` | constant | 40 | _JOIN_TRIES = 40 # _SLIDE_STEP moves an unpaired member joining its regrouped copy may take to clear its members | unknown | introduced by 4691767 (C2b-3: 6JLN, 9P1X, 7QUP), whose message does not tie this value to those entries; earliest in this file: 4691767 2026-10-16 A copy's sheets are never regrouped to mimic its mate; lone pieces stay with the… | layout | - |
-| `layout:_BOX_TOUCH` | constant | 1e-6 | _BOX_TOUCH = 1e-6 # page units: two boxes meeting within this touch (neighbouring strands do), not overlap | unknown | - | - | - |
+| `layout:_BOX_TOUCH` | constant | 1e-6 | _BOX_TOUCH = 1e-6 # page units: two boxes meeting within this touch (neighbouring strands do), not overlap | convention | a float tolerance (1e-6) | - | - |
 | `layout:_WIDEN_GAP` | constant | 0.1 | _WIDEN_GAP = 0.1 # page units kept between two members of one item that a width set by hand pushed apart | unknown | earliest in this file: 2fd5f74 2026-10-22 Each element's own colour and width (plan 23 Task 1): --color/--width, element_c… | - | - |
 | `layout:BAND_TOUCH` | constant | 1e-9 | BAND_TOUCH = 1e-9 # page units: a drawn end this near a face reaches it (float noise only: 6DQN's ports, ~4e-15 short) | convention | "float noise only: 6DQN's ports, ~4e-15 short"; earliest in this file: 24ad3d2 2026-10-24 One crossing rule for the membrane view, A18 and data; sides from the loops (pla… | membrane | - |
 | `layout:_PAST` | constant | 0.1 | _PAST = 0.1 # page units: _to_face's own moves take an end this far past a face or the middle (0.4 Å at SCALE) | unknown | earliest in this file: ecd734d 2026-10-24 Task 1 fix round 1: strict middle, soluble elements in the slab, CI tests for th… | membrane, v1_fixes | - |

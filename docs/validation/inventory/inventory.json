@@ -1,20 +1,18 @@
 {
  "what": "foldmap's thresholds, special cases and fallbacks, scanned from src/foldmap (scripts/inventory.py)",
  "source_stamp": {
-  "foldmap": "1.0.1",
-  "code_fingerprint": "57f4840474f433af",
+  "foldmap": "1.0.2",
+  "code_fingerprint": "c925eed37ca2729c",
   "package": "checkout",
-  "checkout_fingerprint": "57f4840474f433af",
+  "checkout_fingerprint": "c925eed37ca2729c",
   "installed_matches_checkout": true,
   "git": {
-   "commit": "3e53bd2aeaaeea741e7fad4e021f240632dd6227",
+   "commit": "64e9f66fc64e4ce7f0fe44075b98a08f2efef250",
    "dirty": true,
    "dirty_paths": [
-    "scripts/unseen_validation.py",
-    "src/foldmap/app_controls.py",
-    "src/foldmap/editor.py",
-    "src/foldmap/layout.py",
-    "src/foldmap/layoutfile.py"
+    "pyproject.toml",
+    "src/foldmap/__init__.py",
+    "src/foldmap/mcp_server.py"
    ],
    "source": "git"
   },
@@ -62,8 +60,8 @@
     "geometry": 25,
     "measured": 28,
     "named-entry": 34,
-    "convention": 103,
-    "unknown": 338
+    "convention": 104,
+    "unknown": 337
    },
    "default": {
     "convention": 4,
@@ -96,8 +94,8 @@
    "geometry": 26,
    "measured": 28,
    "named-entry": 41,
-   "convention": 485,
-   "unknown": 1034
+   "convention": 486,
+   "unknown": 1033
   }
  },
  "items": [
