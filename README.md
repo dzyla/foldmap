@@ -313,7 +313,7 @@ files).
 | --- | --- |
 | Swap two elements | `--swap α1,α3` |
 | Nudge an element with its block (its sheet, helix bundle or row) | `--move α2=1,-2` |
-| Nudge one element alone, within its block (main branch and web app; not in 1.0.1) | `--move-element A=0,1.5` |
+| Nudge one element alone, within its block (since 1.0.2) | `--move-element A=0,1.5` |
 | Rename an element | `--rename res:A:167-182=Gd` |
 | Conventional names | `--names deposited` (the file's helix ids, e.g. globin A–H), `--names beta` (β1…βn) or `--names docs/names/2HHB-globin.yaml` (repeatable) |
 | Highlight elements | `--set mark=α4=#2ca02c` |
@@ -1221,13 +1221,13 @@ The README images come from `scripts/gallery.py` (into `docs/images/`).
 
 If you use foldmap in published work, please cite it:
 
-> Zyla, D. *foldmap: publication-grade protein topology diagrams* (2026). Zenodo.
+> Zyla, D. *foldmap: topology diagrams of proteins and nucleic acids from 3D structures* (2026). Zenodo.
 > https://doi.org/10.5281/zenodo.24911411
 
 ```bibtex
 @software{zyla_foldmap_2026,
   author  = {Zyla, Dawid},
-  title   = {foldmap: publication-grade protein topology diagrams},
+  title   = {foldmap: topology diagrams of proteins and nucleic acids from 3D structures},
   year    = {2026},
   publisher = {Zenodo},
   doi     = {10.5281/zenodo.24911411},
@@ -1237,8 +1237,8 @@ If you use foldmap in published work, please cite it:
 ```
 
 GitHub's "Cite this repository" button gives the same reference (from [`CITATION.cff`](CITATION.cff)). Each
-release is archived on Zenodo with its own DOI ([all versions](https://doi.org/10.5281/zenodo.24911411); 1.0.1 is
-[10.5281/zenodo.24911412](https://doi.org/10.5281/zenodo.24911412)); please cite the version you used. How a release is made:
+release is archived on Zenodo with its own DOI ([all versions](https://doi.org/10.5281/zenodo.24911411); 1.0.1, the
+release the preprint describes, is [10.5281/zenodo.24911412](https://doi.org/10.5281/zenodo.24911412)); please cite the version you used. How a release is made:
 [`RELEASING.md`](RELEASING.md).
 
 ## License

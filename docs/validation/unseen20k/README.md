@@ -6,7 +6,7 @@ identifiers in the file names and reports of foldmap's tests and validation fold
 Sample 1 revealed one defect (symmetry copies reconciled into overlapping elements, 6BFT and 5H7X), fixed before
 sample 2 was drawn; sample 2 was held out from all work on the code. Both samples were then run once, with the released
 version 1.0.1 (commit 9124231) and default settings, 90 s per entry, 64 entries in parallel on one core each. This
-folder and the runner were added after the release (they are on the main branch, not in the 1.0.1 archive).
+folder and the runner were added after the release (they are in the repository from 1.0.2 on, not in the 1.0.1 archive).
 
 | File | What it holds |
 | --- | --- |

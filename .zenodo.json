@@ -1,8 +1,8 @@
 {
-  "title": "foldmap: publication-grade protein topology diagrams",
-  "description": "<p>foldmap draws publication-grade 2D topology diagrams of proteins, DNA and RNA from PDB/mmCIF files, PDB IDs and AlphaFold models: helices, strands and loops to scale, laid out from the 3D structure, with DNA and RNA folds (ladder, base-coloured half-rungs, VARNA-style badges, ribbon, block, letters), symmetric assemblies and filaments, membranes, ligands, glycans, disulfides, UniProt annotation, sequence and alignment views, an interactive explorer (topology, 3D model and protein/nucleic-acid contact map), a Streamlit app and an MCP server for AI agents.</p>",
+  "title": "foldmap: topology diagrams of proteins and nucleic acids from 3D structures",
+  "description": "<p>foldmap draws 2D topology diagrams of proteins, DNA and RNA from PDB/mmCIF files, PDB IDs and AlphaFold models: helices, strands and loops to scale, laid out from the 3D structure, with DNA and RNA folds (ladder, base-coloured half-rungs, VARNA-style badges, ribbon, block, letters), symmetric assemblies and filaments, membranes, ligands, glycans, disulfides, UniProt annotation, sequence and alignment views, an interactive explorer (topology, 3D model and protein/nucleic-acid contact map), a Streamlit app and an MCP server for AI agents.</p>",
   "upload_type": "software",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "creators": [
     {"name": "Zyla, Dawid"}
   ],

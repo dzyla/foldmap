@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use foldmap in your work, please cite it as below. Each release is archived on Zenodo with its own DOI."
-title: "foldmap: publication-grade protein topology diagrams"
+title: "foldmap: topology diagrams of proteins and nucleic acids from 3D structures"
 doi: 10.5281/zenodo.24911411
 type: software
 repository-code: "https://github.com/dzyla/foldmap"
@@ -8,8 +8,8 @@ url: "https://github.com/dzyla/foldmap"
 authors:
   - family-names: Zyla
     given-names: Dawid
-version: 1.0.1
-date-released: 2026-12-06
+version: 1.0.2
+date-released: 2026-12-09
 license: AGPL-3.0-or-later
 keywords:
   - protein topology

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Dawid Zyla. Additional terms (AGPL-3.0 section 7(b)): see NOTICE.
-"""foldmap: publication-grade protein topology diagrams."""
+"""foldmap: topology diagrams of proteins and nucleic acids from 3D structures."""
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 ATTRIBUTION = "foldmap, by Dawid Zyla"
 

@@ -3,7 +3,9 @@
 All notable changes to foldmap. Versions follow [semantic versioning](https://semver.org); each release is archived
 on Zenodo with its own DOI.
 
-## Unreleased
+## 1.0.2 (2026-12-09)
+
+Adds editing by dragging. Default figures are unchanged from 1.0.1.
 
 - **Editing by dragging** (app, `foldmap interactive`): drag an element to move it alone, Shift-drag to move its block
   (a sheet, a helix bundle, a row), drop it on another element to swap the two (or, in different blocks, their
@@ -19,6 +21,8 @@ on Zenodo with its own DOI.
   `scripts/unseen_validation.py`). README gallery re-rendered with 1.0.1.
 - **Website**: the animation advances only while the page is visible, loops, and with reduced motion starts at the
   projection and plays on request.
+- **Metadata**: the package, citation and archive title no longer call the figures publication-grade
+  ("foldmap: topology diagrams of proteins and nucleic acids from 3D structures").
 
 ## 1.0.1 (2026-12-06)
 

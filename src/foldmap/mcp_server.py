@@ -23,7 +23,7 @@ from . import CREDIT, __version__
 from .fetch import fetch
 
 INSTRUCTIONS = (
-    """foldmap draws publication-grade protein topology diagrams (2D maps of helices, strands and loops) and
+    """foldmap draws protein topology diagrams (2D maps of helices, strands and loops) and
 sequence figures with secondary structure on top. Start with summarize_structure to see the elements and their
 labels (A, B... strands; α1, α2... helices; η1... 3-10 helices), then draw_topology. Refer to elements by label,
 chain:label, #k (k-th element), residue range res:CHAIN:FIRST-LAST, or a name in another convention: dep:NAME (the

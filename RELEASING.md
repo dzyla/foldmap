@@ -38,4 +38,6 @@ and tag the fixed commit with a new version. No release exists yet at that point
 The preprint describes release 1.0.1 (tag v1.0.1, commit 9124231). Its validation, two disjoint random samples of
 10,000 PDB entries run once at that tag, is in `docs/validation/unseen20k` (runner `scripts/unseen_validation.py`);
 the scripts that produce the paper's numbers, tables and figures from those records are in the preprint's
-Supplementary Data. A later release changes neither: the paper keeps citing 1.0.1 by its version DOI.
+Supplementary Data. A later release changes neither: the paper keeps citing 1.0.1 by its version DOI. Release
+1.0.2 adds editing by dragging; its default figures are the same as 1.0.1's (the SVGs of the 218 structures in the
+development cache were compared byte for byte, without the version string).
