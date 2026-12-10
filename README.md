@@ -1238,7 +1238,8 @@ If you use foldmap in published work, please cite it:
 
 GitHub's "Cite this repository" button gives the same reference (from [`CITATION.cff`](CITATION.cff)). Each
 release is archived on Zenodo with its own DOI ([all versions](https://doi.org/10.5281/zenodo.24911411); 1.0.1, the
-release the preprint describes, is [10.5281/zenodo.24911412](https://doi.org/10.5281/zenodo.24911412)); please cite the version you used. How a release is made:
+release the preprint describes, is [10.5281/zenodo.24911412](https://doi.org/10.5281/zenodo.24911412) and 1.0.2 is
+[10.5281/zenodo.25028561](https://doi.org/10.5281/zenodo.25028561)); please cite the version you used. How a release is made:
 [`RELEASING.md`](RELEASING.md).
 
 ## License
